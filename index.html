@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>معهدي الذكي – معهد آل سهمود الابتدائي النموذجي</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+/* ===== 1. التصميم ===== */
+:root{--g:#0F4C3A;--g2:#1B6B52;--gold:#C8A24A;--bg:#EFF5F1;--ink:#1E2A26;--mut:#5F6F69;--line:#D5E2DA;--red:#B5453A;--ok:#2E7D4F}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;margin:4px 0 10px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+h2{font-size:1.5rem;margin:.6rem 0}h3{margin:.2rem 0 .6rem}h4{margin:.2rem 0}
+.btn{background:var(--g);color:#fff;border:0;border-radius:14px;padding:13px 20px;font-weight:700;cursor:pointer;min-height:48px}
+.btn.gold{background:var(--gold);color:#2b2208}.btn.red{background:var(--red)}.btn.ghost{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.btn.sm{padding:6px 14px;min-height:38px;font-size:.92rem}.btn.big{font-size:1.4rem;padding:22px;width:100%;border-radius:20px;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 6px 0 var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mut,small{color:var(--mut)}
+header{background:var(--g);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.ht{flex:1;display:flex;flex-direction:column;line-height:1.3}.ht b{font-family:Tahoma,Arial,sans-serif;font-weight:700;font-size:1.3rem;color:var(--gold)}.ht small{color:#cfe3d8}
+.hu{display:flex;gap:8px;align-items:center;font-size:.9rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;padding:8px 14px;border-radius:12px;white-space:nowrap;cursor:pointer;font-weight:500;display:flex;gap:6px;align-items:center}
+nav button.on{background:var(--g);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding:14px}
+.demo{background:#FFE9A8;padding:8px 14px;text-align:center;font-weight:700;color:#5a4300}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.st{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;border-top:4px solid var(--gold)}
+.st b{font-size:1.9rem;display:block;color:var(--g)}.st.bad b{color:var(--red)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.bar{display:grid;grid-template-columns:110px 1fr 30px;gap:8px;align-items:center;font-size:.92rem;margin:6px 0}
+.bar i{background:#E6EFEA;border-radius:8px;height:14px;display:block}.bar u{display:block;height:100%;background:var(--g2);border-radius:8px}
+.ach{display:flex;gap:12px;border:1px solid var(--line);border-radius:16px;padding:10px;margin:10px 0;background:#fff}
+.th{width:96px;height:96px;flex:none;border-radius:12px;background:#E6EFEA;display:grid;place-items:center;font-size:2.4rem;overflow:hidden}.th img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.ab{flex:1;min-width:0}.ab p{margin:4px 0}
+.tag{display:inline-block;background:#E6EFEA;color:var(--g);border-radius:20px;padding:0 12px;font-size:.85rem;font-weight:700}.tag.ok{background:#d8f0e0}.tag.bad{background:#f7dcd8;color:var(--red)}
+.chip{display:inline-block;background:#F3F0E4;border-radius:10px;padding:0 8px;margin:2px}
+.warn{background:#FFF1CF;border-radius:10px;padding:6px 10px;margin:6px 0}.note{background:#EAF3EE;border-radius:10px;padding:6px 10px;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 8px;font-size:1rem;font-weight:700;cursor:pointer;text-align:center}
+.opt span{display:block;font-size:2.4rem}.opt:hover,.opt.on{border-color:var(--gold);background:#FBF5E2}
+.steps{display:flex;gap:6px;margin:8px 0}.steps i{flex:1;height:8px;border-radius:6px;background:var(--line)}.steps i.on{background:var(--gold)}
+.fb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tb{border-collapse:collapse;width:100%;min-width:640px}.tb th,.tb td{border:1px solid var(--line);padding:4px;text-align:center}.tb input{margin:0;padding:6px}.scr{overflow-x:auto}
+.ov{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:20;padding:12px}
+.mod{background:#fff;border-radius:20px;padding:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto}.big{max-width:100%;border-radius:12px;margin:6px 0}
+.toast{position:fixed;bottom:24px;inset-inline:16px;margin:auto;max-width:420px;background:var(--g);color:#fff;padding:14px;border-radius:14px;text-align:center;z-index:30}.toast.err{background:var(--red)}
+pre{background:#10231c;color:#d6f2e2;padding:12px;border-radius:12px;overflow:auto;direction:ltr;text-align:left;font-size:.8rem}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 0,#1B6B52,#0F4C3A 60%)}
+.lc{background:#fff;border-radius:28px;padding:26px;max-width:440px;width:100%;text-align:center;border-bottom:8px solid var(--gold)}
+.lc h1{font-family:Tahoma,Arial,sans-serif;font-weight:700;color:var(--g);margin:.2rem 0;font-size:2rem;line-height:1.3}.lc p{margin:.2rem 0 1rem;color:var(--mut)}
+.po{display:none}
+@media print{header,nav,footer,.no-print,.demo{display:none!important}.po{display:block;text-align:center}body{background:#fff}.card,.ach{break-inside:avoid}}
+@media(max-width:560px){.ach{flex-direction:column}.th{width:100%;height:150px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== تطوير الواجهة: بوابات المعهد ===== */
+.hero{background:linear-gradient(125deg,#0F4C3A,#23775B);color:#fff;border-radius:24px;padding:22px;margin:12px 0 18px;position:relative;overflow:hidden;box-shadow:0 12px 28px #0f4c3a20}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border:25px solid #ffffff12;border-radius:50%;left:-45px;top:-75px}
+.hero h2{color:#fff;margin:0 0 5px}.hero p{color:#e0eee7;margin:0}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin:12px 0}
+.portal-tile{min-height:145px;border:1px solid #d5e2da;border-radius:20px;background:linear-gradient(160deg,#fff,#f7faf8);box-shadow:0 5px 15px #163e2b0b;padding:15px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;color:#174d3b;font-weight:800;transition:.18s}
+.portal-tile:hover{transform:translateY(-3px);border-color:#c8a24a;box-shadow:0 9px 20px #163e2b18}
+.portal-tile .tile-icon{width:58px;height:58px;border-radius:17px;background:#e8f1eb;display:grid;place-items:center;font-size:2rem}
+.portal-tile small{font-size:.78rem;font-weight:500;line-height:1.4}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;border-bottom:3px solid var(--gold)}
+.kpi b{display:block;font-size:1.7rem;color:var(--g)}
+.status{border-radius:20px;padding:3px 10px;background:#e5f2e9;color:#205a3b;font-size:.82rem;font-weight:700}
+.msg-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px;margin:9px 0}
+.msg-card.unread{border-right:5px solid var(--gold)}
+@media(max-width:420px){.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-tile{min-height:132px}}
+
+
+/* ===== عرض المحتوى المنظم للطالب ===== */
+.sp-head{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.sp-pill{background:#e8f1eb;color:var(--g);border-radius:999px;padding:4px 14px;font-weight:700;font-size:.92rem}
+.sp-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;position:sticky;top:58px;background:#fff;z-index:3}
+.sp-tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;white-space:nowrap;cursor:pointer;font-weight:700;display:flex;gap:6px;align-items:center}
+.sp-tab b{background:#e8f1eb;border-radius:999px;padding:0 8px;font-size:.82rem;color:var(--g)}
+.sp-tab.on{background:var(--g);color:#fff;border-color:var(--g)}.sp-tab.on b{background:#ffffff30;color:#fff}
+.sp-card{border:1px solid var(--line);border-right:6px solid var(--gold);border-radius:18px;padding:14px;margin:12px 0;background:#fff;box-shadow:0 4px 12px #163e2b0a}
+.sp-top{display:flex;gap:12px;align-items:center}
+.sp-ico{width:50px;height:50px;flex:none;border-radius:14px;background:#e8f1eb;display:grid;place-items:center;font-size:1.7rem}
+.sp-top h4{font-size:1.1rem;margin:0}
+.sp-new{background:var(--gold);color:#2b2208;border-radius:999px;padding:0 10px;font-size:.78rem;font-weight:800;margin-inline-start:6px}
+.sp-desc{background:#f6faf7;border-radius:12px;padding:10px 12px;margin:10px 0;white-space:pre-wrap}
+.sp-sec{margin:12px 0 4px;font-weight:800;color:var(--g);font-size:.95rem}
+.sp-media video{width:100%;max-height:360px;border-radius:12px;background:#000}
+.sp-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.sp-gallery button{border:0;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:1;cursor:zoom-in;background:#e6efea}
+.sp-gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-file{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;text-decoration:none;color:var(--ink);background:#fbfdfc}
+.sp-file:hover{border-color:var(--gold)}.sp-file span{font-size:1.5rem}.sp-file em{margin-inline-start:auto;font-style:normal;color:var(--g);font-weight:700;font-size:.88rem}
+</style>
+</head>
+<body>
+<style>
+#topMenu{position:relative;direction:rtl;background:#fff;border-bottom:1px solid #D5E2DA;padding:6px 10px}
+#topMenu>summary{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px;border-radius:20px;background:#fff;border:1px solid #D5E2DA;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:.95rem;font-weight:700;color:#0F4C3A;cursor:pointer;width:max-content}
+#topMenu summary{list-style:none;height:40px;padding:0 14px;border-radius:20px;font-size:.95rem;font-weight:700;gap:4px;background:#fff;border:1px solid #D5E2DA;box-shadow:0 2px 8px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#0F4C3A;cursor:pointer}
+#topMenu summary::-webkit-details-marker{display:none}
+#topMenu .mp{position:absolute;top:54px;right:10px;width:min(270px,86vw);background:#fff;border:1px solid #D5E2DA;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:8px;min-width:240px;font-size:1rem;color:#1E2A26}
+#topMenu .mp a{display:block;padding:12px 14px;border-radius:10px;color:#1E2A26;text-decoration:none;cursor:pointer}
+#topMenu .mp a:active{background:#EFF5F1}
+#topMenu .mp p{margin:6px 14px 4px;font-size:.85rem;color:#5F6F69;line-height:1.6}
+</style>
+<details id="topMenu"><summary aria-label="القائمة"><span style="font-size:22px;line-height:1">⋮</span> قائمة</summary>
+<div class="mp">
+<a id="stOpen" href="#">🌐 فتح في المتصفح</a>
+<a id="stCopy" href="#">🔗 نسخ الرابط</a>
+<p>داخل واتساب: اضغط ⋮ أعلى الشاشة (بجوار علامة X) ثم اختر «فتح في المتصفح».</p>
+<p id="stNote"></p>
+</div></details>
+<div id="app"></div>
+<script>
+/* ===== توافق مع عارضات التطبيقات (واتساب وغيرها) ===== */
+const INAPP=/WhatsApp|FBAN|FBAV|Instagram|MicroMessenger|Line\//i.test(navigator.userAgent||'');
+/* إن منعت العارضة التخزين المحلي، نستخدم ذاكرة الصفحة بدلًا منه حتى لا تتوقف الأزرار */
+function memStore(){const m={};return{getItem:k=>(k in m?m[k]:null),setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear:()=>{for(const k in m)delete m[k]}}}
+function safeStore(n){try{const s=window[n],t='__probe__';s.setItem(t,'1');s.removeItem(t);return s}catch(e){return memStore()}}
+const LS=safeStore('localStorage'),SS=safeStore('sessionStorage');
+/* حفظ الملف: مشاركة نظام الهاتف ← تنزيل مباشر ← داخل العارضة: تعليمات ونسخ النص */
+async function saveFile(blob,name){
+  try{
+    const file=new File([blob],name,{type:blob.type||'application/octet-stream'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  if(!INAPP){
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return
+  }
+  const txt=/\.(csv|txt|json|md|html)$/i.test(name)?await blob.text():null;
+  modal(`<h3>تعذّر التنزيل داخل التطبيق</h3><p>افتح هذه الصفحة في Chrome أو Safari: اضغط ⋮ أو زر المشاركة ثم «فتح في المتصفح»، ثم حاول التنزيل من هناك.</p>${txt?`<p><small>أو انسخ المحتوى من هنا:</small></p><textarea id="dlTxt" rows="7" readonly>${esc(txt)}</textarea><div class="row"><button class="btn" onclick="copyDl()">نسخ</button><button class="btn ghost" onclick="closeM()">إغلاق</button></div>`:`<div class="row"><button class="btn ghost" onclick="closeM()">حسنًا</button></div>`}`)
+}
+function copyDl(){const t=document.getElementById('dlTxt');t.focus();t.select();try{document.execCommand('copy');toast('تم النسخ')}catch(e){toast('انسخ النص يدويًا','err')}}
+async function dlUrl(u,name){try{const b=await (await fetch(u)).blob();await saveFile(b,name)}catch(e){toast('تعذر تحميل الملف','err')}}
+
+/* ===== 2. الثوابت والأدوات ===== */
+const INST='معهد آل سهمود الابتدائي النموذجي',SLOGAN='معًا نحو معهد أكثر تميزًا وإبداعًا';
+const TYPES=[['درس متميز','📖'],['نشاط تعليمي','🎯'],['وسيلة تعليمية','🧩'],['اختبار أو تقييم','📝'],['علاج ضعف التلاميذ','🩺'],['مسابقة','🏆'],['مبادرة تعليمية','💡'],['دورة تدريبية','🎓'],['تطوير مهني','📈'],['إنجاز إداري','🗂️'],['إنجاز آخر','⭐']];
+const ROLES={manager:'شيخ المعهد',deputy:'وكيل المعهد',teacher:'مدرس',admin:'مسؤول النظام'};
+const DEF={teacher:'home',manager:'dash',deputy:'dash',admin:'users'};
+const NAV={teacher:[['home','🏠','الرئيسية'],['add','➕','إضافة إنجاز'],['mine','📁','إنجازاتي'],['tasks','📌','التكليفات'],['notices','📢','الإعلانات'],['sched','🗓️','جدولي'],['port','🏅','ملفي المهني'],['lib','🧩','الوسائل'],['ai','✨','المساعد']],
+manager:[['dash','📊','لوحة المدير'],['teachers','👩‍🏫','المدرسون'],['allach','🗃️','الإنجازات'],['tasks','📌','التكليفات'],['notices','📢','الإعلانات'],['ai','✨','المساعد'],['users','👥','الحسابات'],['audit','🧾','السجل'],['fb','☁️','ربط Firebase']],
+deputy:[['dash','📊','لوحة الوكيل'],['teachers','👩‍🏫','المدرسون'],['allach','🗃️','الإنجازات'],['tasks','📌','التكليفات'],['notices','📢','الإعلانات'],['ai','✨','المساعد']],
+admin:[['users','👥','الحسابات'],['audit','🧾','السجل'],['fb','☁️','ربط Firebase']]};
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const empty=t=>`<p class="mut" style="text-align:center;padding:14px">${t}</p>`;
+const cnt=(arr,f)=>arr.reduce((m,x)=>{const k=f(x);m[k]=(m[k]||0)+1;return m},{});
+const st=(i,l,v,c)=>`<div class="st ${c||''}">${i} <small>${l}</small><b>${v}</b></div>`;
+const bars=m=>{const mx=Math.max(1,...Object.values(m));return Object.entries(m).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i><u style="width:${v/mx*100}%"></u></i><b>${v}</b></div>`).join('')||empty('لا توجد بيانات بعد')};
+const logo=z=>`<svg width="${z}" height="${z}" viewBox="0 0 100 100" role="img" aria-label="شعار المعهد"><circle cx="50" cy="50" r="47" fill="#0F4C3A" stroke="#C8A24A" stroke-width="4"/><circle cx="50" cy="36" r="16" fill="#C8A24A"/><circle cx="56" cy="33" r="13.5" fill="#0F4C3A"/><circle cx="65" cy="29" r="2.6" fill="#C8A24A"/><path d="M50 62C40 55 28 55 20 58V77C28 74 40 74 50 81C60 74 72 74 80 77V58C72 55 60 55 50 62Z" fill="#FBF6E6"/><path d="M50 62V81" stroke="#0F4C3A" stroke-width="2"/></svg>`;
+function toast(t,k){const e=document.createElement('div');e.className='toast '+(k||'');e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}
+function modal(h){closeM();const d=document.createElement('div');d.className='ov';d.id='ov';d.innerHTML='<div class="mod">'+h+'</div>';document.body.appendChild(d)}
+function closeM(){$('#ov')?.remove()}
+function confirmM(m,fn){window._c=fn;modal(`<h3>تأكيد</h3><p>${esc(m)}</p><div class="row"><button class="btn red" onclick="closeM();_c()">نعم، تأكيد</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`)}
+
+/* ===== 3. طبقة البيانات (محلية الآن – تُستبدل بـ Firebase لاحقًا بنفس الأسماء) ===== */
+/* نسخة الطلاب: إذا كان الملف مُصدَّرًا من المعلم يحمل المحتوى بداخله */
+if(window.PRELOAD){
+  const P=window.PRELOAD;
+  ['mhd_setup_2026_','mhd_portal_register_v1_'].forEach(n=>{LS.setItem(n+'users',JSON.stringify(P.users||[]));LS.setItem(n+'teacherPosts',JSON.stringify(P.teacherPosts||[]))});
+  window.mediaGet=async id=>{const d=P.media&&P.media[id];if(!d)return null;return{blob:await (await fetch(d)).blob()}};
+}
+/* ===== السحابة: Firebase Firestore (مشروع alsahmod-d7a27) ===== */
+const FB_CONFIG={apiKey:"AIzaSyBlkTAI7cUBiNp3WI3bU7akaWnOyGnTmsE",authDomain:"alsahmod-d7a27.firebaseapp.com",projectId:"alsahmod-d7a27",storageBucket:"alsahmod-d7a27.firebasestorage.app",messagingSenderId:"277434658774",appId:"1:277434658774:web:1444d847d259690aa53e77"};
+let FDB=null;
+try{if(window.firebase&&firebase.firestore){if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);FDB=firebase.firestore()}}catch(e){console.warn('Firebase غير متاح',e);FDB=null}
+function setStatus(ok,msg){let b=document.getElementById('cloudBadge');if(!b){b=document.createElement('div');b.id='cloudBadge';b.style.cssText='position:fixed;bottom:8px;left:8px;z-index:900;background:#fff;border:1px solid #D5E2DA;border-radius:12px;padding:4px 10px;font-size:.8rem;direction:rtl;box-shadow:0 2px 6px rgba(0,0,0,.15);max-width:80vw';document.body.appendChild(b)}b.style.color=ok?'#2E7D4F':'#B5453A';b.textContent=msg}
+if(!FDB)window.addEventListener('DOMContentLoaded',()=>setStatus(false,'⚠️ غير متصل بالسحابة: Firebase لم يُحمَّل (افتحي الرابط في Chrome، وليس من داخل واتساب أو موقع claude.ai)'));
+const REMOTE_MEDIA={};
+let _lastSyncKey='';
+function withNs(n,fn){const old=DB.ns;DB.ns=n;try{fn()}finally{DB.ns=old}}
+function teacherDoc(){return{id:S.user.id,name:S.user.name||'',role:'teacher',spec:S.user.spec||'',grades:(S.user.grades&&S.user.grades.length)?S.user.grades:gradesFor(S.user),off:false}}
+function blobToDataURL(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
+async function syncRemote(){
+  if(!FDB)return false;
+  try{
+    const [ps,ts]=await Promise.all([FDB.collection('teacherPosts').get(),FDB.collection('teachers').get()]);
+    const posts=[],teachers=[];
+    ps.forEach(doc=>{const p=doc.data();posts.push({...p,media:(p.media||[]).map(m=>{const r={id:m.id,name:m.name,type:m.type};if(m.d)REMOTE_MEDIA[m.id]=m.d;return r})})});
+    ts.forEach(doc=>teachers.push(doc.data()));
+    const key=JSON.stringify([posts,teachers]);
+    const changed=key!==_lastSyncKey;_lastSyncKey=key;
+    for(const n of ['mhd_setup_2026_','mhd_portal_register_v1_'])withNs(n,()=>{
+      const local=DB.list('users');
+      teachers.forEach(t=>{const i=local.findIndex(u=>u.id===t.id);if(i<0)local.push({...t});else local[i]={...local[i],name:t.name,spec:t.spec,grades:t.grades,role:'teacher'}});
+      DB.put('users',local);
+      DB.put('teacherPosts',posts);
+    });
+    setStatus(true,'☁️ متصل بالسحابة • '+posts.length+' منشور');
+    return changed;
+  }catch(e){console.warn('تعذر تحديث المحتوى من السحابة',e);setStatus(false,'⚠️ تعذر قراءة المحتوى: '+(e.code||e.message||e));return false}
+}
+/* الملفات المرفوعة للسحابة تُقرأ من الذاكرة أو من السحابة بدل التخزين المحلي */
+const _mediaGetLocal=mediaGet;
+mediaGet=async id=>{if(REMOTE_MEDIA[id])return{blob:await (await fetch(REMOTE_MEDIA[id])).blob()};return _mediaGetLocal(id)};
+const DB={ns:'mhd_setup_2026_',
+ list(c){try{return JSON.parse(LS.getItem(this.ns+c)||'[]')}catch(e){return[]}},
+ put(c,a){try{LS.setItem(this.ns+c,JSON.stringify(a));return true}catch(e){toast('المساحة المحلية ممتلئة. احذف بعض الصور أو اربط Firebase Storage','err');return false}},
+ save(c,o){const a=this.list(c),i=a.findIndex(x=>x.id==o.id);i<0?a.push(o):a[i]=o;return this.put(c,a)},
+ del(c,id){return this.put(c,this.list(c).filter(x=>x.id!=id))},
+ get(c,id){return this.list(c).find(x=>x.id==id)}};
+async function hash(p){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mhd:'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}return btoa(unescape(encodeURIComponent('mhd:'+p)))}
+function log(a,d){DB.save('audit',{id:uid(),at:new Date().toISOString(),by:S.user.name+' ('+ROLES[S.user.role]+')',a,d:d||''})}
+const U=()=>DB.list('users');
+function teachers(){let t=U().filter(u=>u.role=='teacher');if(S.user.role=='deputy'){const sc=(S.user.scope||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean);t=t.filter(u=>sc.includes(u.spec))}return t}
+const achOf=ids=>DB.list('achievements').filter(a=>ids.includes(a.uid)).sort((a,b)=>b.at.localeCompare(a.at));
+
+/* ===== 4. الحالة والدخول ===== */
+let S={user:null,demo:false,view:'home',tid:null},F={q:'',type:'',spec:'',from:''},A={step:1,type:'',files:[],title:'',desc:''},LF=()=>'';
+function start(u){S.user=u;S.view=DEF[u.role];S.tid=null;LS.setItem('mhd_s',JSON.stringify({d:S.demo,id:u.id}));render()}
+function logout(){LS.removeItem('mhd_s');S.user=null;render()}
+async function doLogin(e){
+ e.preventDefault();
+ DB.ns='mhd_portal_register_v1_';
+ const f=e.target;
+ const un=f.u.value.trim().replace(/\\s+/g,' ').toLowerCase();
+ const h=await hash(f.p.value);
+ const u=U().find(x=>String(x.un||'').trim().replace(/\\s+/g,' ').toLowerCase()===un&&x.h===h);
+ if(!u)return toast('اسم المستخدم أو كلمة المرور غير صحيحة','err');
+ if(u.off)return toast('هذا الحساب معطّل. تواصل مع شيخ المعهد','err');
+ S.demo=false;start(u);
+}
+async function firstRun(e){e.preventDefault();DB.ns='mhd_setup_2026_';const f=e.target,p=f.p.value;if(p.length<6)return toast('كلمة المرور 6 أحرف على الأقل','err');
+ const u={id:uid(),name:f.n.value.trim(),un:f.u.value.trim().toLowerCase(),role:'admin',spec:'',h:await hash(p),off:false};DB.save('users',u);S.demo=false;S.user=u;log('إنشاء حساب مسؤول النظام',u.name);start(u)}
+function demoStart(r){DB.ns='mhd_demo_';seed();S.demo=true;start(DB.get('users',{manager:'dm',deputy:'dd',teacher:'dt',admin:'da'}[r]))}
+function seed(){['users','achievements','tasks','notices','audit'].forEach(c=>LS.removeItem(DB.ns+c));
+ const mk=(id,name,role,spec,x)=>({id,name,role,spec,un:id,h:'',off:false,...x}),dd=k=>new Date(Date.now()-k*864e5).toISOString();
+ DB.put('users',[mk('dm','أ. خالد (تجريبي)','manager',''),mk('dd','أ. يوسف (تجريبي)','deputy','',{scope:'اللغة العربية،الرياضيات'}),mk('dt','أ. أحمد (تجريبي)','teacher','اللغة العربية'),mk('t2','أ. محمود (تجريبي)','teacher','الرياضيات'),mk('t3','أ. سارة (تجريبي)','teacher','العلوم'),mk('da','مسؤول النظام (تجريبي)','admin','')]);
+ const a=(i,u,n,s,ty,ti,ds,k)=>({id:'a'+i,uid:u,name:n,spec:s,type:ty,title:ti,desc:ds,files:[],date:dd(k).slice(0,10),at:dd(k),notes:[],needs:''});
+ DB.put('achievements',[a(1,'dt','أ. أحمد (تجريبي)','اللغة العربية','درس متميز','درس الفاعل والمفعول','درس تفاعلي بالبطاقات.',1),a(2,'dt','أ. أحمد (تجريبي)','اللغة العربية','مسابقة','مسابقة الإملاء','مسابقة بين الفصول.',9),a(3,'t2','أ. محمود (تجريبي)','الرياضيات','وسيلة تعليمية','لوحة الكسور','وسيلة من الكرتون.',3),a(4,'t3','أ. سارة (تجريبي)','العلوم','نشاط تعليمي','تجربة الإنبات','',20),a(5,'t2','أ. محمود (تجريبي)','الرياضيات','علاج ضعف التلاميذ','خطة علاج الضرب','',5)]);
+ DB.put('tasks',[{id:'k1',title:'تسليم خطة علاج الضعف',desc:'خطة للفصل الدراسي.',due:'2026-11-30',files:[],at:dd(15),recips:{dt:{ack:true,done:false},t2:{ack:false,done:false},t3:{ack:true,done:true,file:'خطة.pdf'}}},{id:'k2',title:'تقرير النشاط الشهري',desc:'',due:'2027-01-10',files:[],at:dd(2),recips:{dt:{ack:false,done:false},t2:{ack:false,done:false},t3:{ack:false,done:false}}}]);
+ DB.put('notices',[{id:'n1',kind:'اجتماع',title:'اجتماع المدرسين',body:'الأحد بعد الطابور في قاعة الاجتماعات.',date:today()}])}
+(function boot(){try{const s=JSON.parse(LS.getItem('mhd_s')||'null');if(s){if(s.d){DB.ns='mhd_demo_';const u=DB.get('users',s.id);if(u&&!u.off){S.demo=true;S.user=u;S.view=DEF[u.role]}}else{DB.ns='mhd_portal_register_v1_';let u=DB.get('users',s.id);if(!u){DB.ns='mhd_setup_2026_';u=DB.get('users',s.id)}if(u&&!u.off){S.demo=false;S.user=u;S.view=DEF[u.role]}}}}catch(e){}})();
+
+/* ===== 5. الإطار العام ===== */
+function go(v){S.view=v;S.tid=null;F={q:'',type:'',spec:'',from:''};if(v=='add')A={step:1,type:'',files:[],title:'',desc:''};render();scrollTo(0,0)}
+function loginV(){
+ DB.ns='mhd_portal_register_v1_';
+ return `<div class="login"><div class="lc">${logo(112)}
+ <h1>${INST}</h1><b>معهدي الذكي</b><p>${SLOGAN}</p>
+ <div class="card" style="text-align:right;margin:12px 0">
+ <h3 style="text-align:center">تسجيل الدخول</h3>
+ <p class="mut" style="text-align:center">الحسابات جاهزة مسبقًا. لا تحتاج إلى إنشاء حساب جديد.</p>
+ <form onsubmit="doLogin(event)">
+ <label>اسم المستخدم</label><input name="u" dir="auto" placeholder="اكتب اسمك الكامل كما هو في ملف Excel" autocomplete="username" required>
+ <label>كلمة المرور</label><input name="p" type="password" placeholder="اكتب كلمة المرور الموجودة في ملف Excel" autocomplete="current-password" required>
+ <button class="btn" style="width:100%">دخول إلى لوحتي</button></form>
+ </div></div></div>`;
+}
+function render(){const app=$('#app');if(!S.user){app.innerHTML=loginV();return}
+ const nav=NAV[S.user.role].map(n=>`<button class="${S.view==n[0]?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}</button>`).join('');
+ app.innerHTML=`${S.demo?'<div class="demo">⚠️ وضع المعاينة: بيانات تجريبية فقط، وليس تسجيل دخول آمنًا</div>':''}<header>${logo(46)}<div class="ht"><b>معهدي الذكي</b><small>${INST}</small></div><div class="hu"><span>${esc(S.user.name)}<br><small style="color:#cfe3d8">${ROLES[S.user.role]}</small></span><button class="btn ghost sm" onclick="profileM()">تعديل بياناتي</button><button class="btn ghost sm" onclick="logout()">خروج</button></div></header><nav>${nav}</nav><main>${(VIEWS[S.view]||VIEWS.home)()}</main><footer>${SLOGAN}<br>نسخة تشغيل محلية تجريبية: البيانات محفوظة على هذا الجهاز فقط. يلزم ربط قاعدة بيانات وخادم آمن لتبادل البيانات بين أجهزة المعهد.</footer>`;hydrateVideos(app);hydrateTeacherPosts(app)}
+
+/* ===== 6. التصفية والبطاقات ===== */
+const fbar=sp=>`<div class="fb no-print"><input placeholder="🔍 بحث بالاسم أو العنوان" value="${esc(F.q)}" oninput="setF('q',this.value)"><select onchange="setF('type',this.value)"><option value="">كل الأنواع</option>${TYPES.map(t=>`<option ${F.type==t[0]?'selected':''}>${t[0]}</option>`).join('')}</select>${sp?`<select onchange="setF('spec',this.value)"><option value="">كل التخصصات</option>${[...new Set(U().filter(u=>u.role=='teacher').map(u=>u.spec))].map(s=>`<option ${F.spec==s?'selected':''}>${esc(s)}</option>`).join('')}</select>`:''}<input type="date" title="من تاريخ" value="${F.from}" onchange="setF('from',this.value)"></div>`;
+const filt=arr=>arr.filter(a=>(!F.q||(a.name+a.title+a.desc).includes(F.q))&&(!F.type||a.type==F.type)&&(!F.spec||a.spec==F.spec)&&(!F.from||a.date>=F.from));
+function setF(k,v){F[k]=v;$('#list').innerHTML=LF();hydrateVideos($('#list'))}
+function achCard(a,m){const im=a.files.filter(f=>f.k=='img'),fl=a.files.filter(f=>f.k!='img'),ic=(TYPES.find(t=>t[0]==a.type)||[0,'⭐'])[1];
+ return `<div class="ach"><div class="th">${im[0]?`<img src="${im[0].d}" alt="" onclick="zoom('${a.id}')">`:`<span>${ic}</span>`}</div><div class="ab"><span class="tag">${esc(a.type)}</span><h4>${esc(a.title||'إنجاز بدون عنوان')}</h4><small>${m!='t'?esc(a.name)+' · '+esc(a.spec)+' · ':''}${a.date}</small>${a.desc?`<p>${esc(a.desc)}</p>`:''}${im.length?`<small>📷 ${im.length}</small> `:''}${fl.map(f=>`<span class="chip">${f.k=='vid'?'🎬':'📄'} ${esc(f.n)}</span>`).join('')}${a.needs?`<div class="warn">مطلوب استكمال: ${esc(a.needs)}</div>`:''}${(a.notes||[]).map(n=>`<div class="note">📝 ${esc(n.by)}: ${esc(n.t)}</div>`).join('')}
+ <div class="row no-print">${im.length?`<button class="btn ghost sm" onclick="zoom('${a.id}')">فتح الصور</button>`:''}${m=='t'?`<button class="btn sm" onclick="editA('${a.id}')">تعديل</button><button class="btn red sm" onclick="delA('${a.id}')">حذف</button>`:''}${m=='m'?`<button class="btn sm" onclick="noteA('${a.id}')">ملاحظة</button><button class="btn gold sm" onclick="needA('${a.id}')">طلب استكمال</button>${S.user.role=='manager'?`<button class="btn red sm" onclick="delA('${a.id}')">حذف</button>`:''}`:''}</div></div></div>`}
+function zoom(id){const a=DB.get('achievements',id);modal(`<h3>${esc(a.title||a.type)}</h3>${a.files.filter(f=>f.k=='img').map(f=>`<img class="big" src="${f.d}" alt="">`).join('')}<button class="btn ghost" onclick="closeM()">إغلاق</button>`)}
+function editA(id){const a=DB.get('achievements',id);modal(`<h3>تعديل الإنجاز</h3><input id="e1" value="${esc(a.title)}" placeholder="العنوان (اختياري)"><textarea id="e2" rows="4" placeholder="الوصف (اختياري)">${esc(a.desc)}</textarea><div class="row"><button class="btn" onclick="saveA('${id}')">حفظ التعديل</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`)}
+function saveA(id){const a=DB.get('achievements',id);a.title=$('#e1').value.trim();a.desc=$('#e2').value.trim();a.needs='';DB.save('achievements',a);log('تعديل إنجاز',a.title||a.type);closeM();toast('تم حفظ التعديل');render()}
+function delA(id){const a=DB.get('achievements',id);confirmM('هل تريد حذف هذا الإنجاز نهائيًا؟',()=>{DB.del('achievements',id);log('حذف إنجاز',(a.title||a.type)+' – '+a.name);toast('تم الحذف');render()})}
+function noteA(id){modal(`<h3>إضافة ملاحظة</h3><textarea id="e1" rows="3"></textarea><div class="row"><button class="btn" onclick="addN('${id}','n')">حفظ</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`)}
+function needA(id){modal(`<h3>طلب استكمال بيانات</h3><textarea id="e1" rows="3" placeholder="ما المطلوب من المدرس؟"></textarea><div class="row"><button class="btn" onclick="addN('${id}','r')">إرسال الطلب</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`)}
+function addN(id,k){const t=$('#e1').value.trim();if(!t)return toast('اكتب النص أولًا','err');const a=DB.get('achievements',id);if(k=='n')(a.notes=a.notes||[]).push({by:S.user.name,t,at:today()});else a.needs=t;DB.save('achievements',a);log(k=='n'?'إضافة ملاحظة':'طلب استكمال',a.name+' – '+t);closeM();toast('تم');render()}
+function exportCSV(arr,fn){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['المدرس','التخصص','النوع','العنوان','الوصف','التاريخ'],...arr.map(a=>[a.name,a.spec,a.type,a.title,a.desc,a.date])];
+ const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}); saveFile(b,fn+'.csv')}
+
+/* ===== 7. الواجهات ===== */
+const VIEWS={};
+VIEWS.home=()=>{const me=S.user,mine=achOf([me.id]),tk=DB.list('tasks').filter(t=>t.recips[me.id]&&!t.recips[me.id].done),nt=DB.list('notices').slice(-1)[0];
+ return `<h2>أهلًا بك يا ${esc(me.name)} 👋</h2><button class="btn big" onclick="go('add')">➕ إضافة إنجاز</button>
+ <div class="stats" style="margin-top:12px">${st('📁','إنجازاتي',mine.length)}${st('📌','تكليفات مطلوبة',tk.length,tk.length?'bad':'')}${st('🧩','وسائلي',mine.filter(a=>a.type=='وسيلة تعليمية').length)}</div>
+ ${nt?`<div class="card"><span class="tag">${esc(nt.kind)}</span><h4>${esc(nt.title)}</h4><p>${esc(nt.body)}</p></div>`:''}
+ <div class="card"><h3>آخر إنجازاتي</h3>${mine.slice(0,3).map(a=>achCard(a,'t')).join('')||empty('لم تضف إنجازًا بعد. اضغط الزر الأخضر للبدء.')}</div>`};
+/* إنجازي في دقيقة: ثلاث خطوات */
+VIEWS.add=()=>{const s=A.step,bar=`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
+ if(s==1)return `<h2>إنجازي في دقيقة</h2>${bar}<h3>الخطوة 1: ما نوع الإنجاز؟</h3><div class="grid">${TYPES.map((t,i)=>`<button class="opt" onclick="pickT(${i})"><span>${t[1]}</span>${t[0]}</button>`).join('')}</div>`;
+ if(s==2)return `<h2>${esc(A.type)}</h2>${bar}<h3>الخطوة 2: كيف تريد الإضافة؟</h3><div class="grid">
+ <label class="opt"><span>📷</span>التقاط صورة<input hidden type="file" accept="image/*" capture="environment" onchange="addF(this,'img')"></label>
+ <label class="opt"><span>🖼️</span>صورة من الهاتف<input hidden type="file" accept="image/*" multiple onchange="addF(this,'img')"></label>
+ <label class="opt"><span>📄</span>PDF أو Word أو PowerPoint<input hidden type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" multiple onchange="addF(this,'doc')"></label>
+ <label class="opt"><span>🎬</span>إضافة فيديو<input hidden type="file" accept="video/*" onchange="addF(this,'vid')"></label></div>
+ <div class="card"><b>المرفقات (${A.files.length}):</b> ${A.files.map((f,i)=>f.k=='img'?`<img src="${f.d}" alt="" width="64" height="64" style="object-fit:cover;border-radius:8px;margin:3px" onclick="A.files.splice(${i},1);render()" title="اضغط للإزالة">`:`<span class="chip" onclick="A.files.splice(${i},1);render()">${f.k=='vid'?'🎬':'📄'} ${esc(f.n)} ✕</span>`).join('')||'<small>لا شيء بعد</small>'}</div>
+ <textarea rows="3" placeholder="✍️ وصف مختصر (اختياري)" oninput="A.desc=this.value">${esc(A.desc)}</textarea><input placeholder="العنوان (اختياري)" value="${esc(A.title)}" oninput="A.title=this.value">
+ <div class="row"><button class="btn" onclick="A.step=3;render()">التالي</button><button class="btn ghost" onclick="A.step=1;render()">رجوع</button></div>`;
+ return `<h2>الخطوة 3: حفظ الإنجاز</h2>${bar}<div class="card"><span class="tag">${esc(A.type)}</span><h4>${esc(A.title||'بدون عنوان')}</h4><p>${esc(A.desc)||'<small>بدون وصف</small>'}</p><small>سيُسجَّل تلقائيًا: ${esc(S.user.name)} · ${esc(S.user.spec||'—')} · ${today()}<br>المرفقات: ${A.files.length}</small></div><div class="row"><button class="btn big" onclick="saveNew()">💾 حفظ الإنجاز</button><button class="btn ghost" onclick="A.step=2;render()">رجوع</button></div>`};
+function pickT(i){A.type=TYPES[i][0];A.step=2;render()}
+function shrink(f){return new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.7))};i.onerror=()=>r(null);i.src=u})}
+async function addF(inp,k){const ok={img:['jpg','jpeg','png','webp','heic'],doc:['pdf','doc','docx','ppt','pptx'],vid:['mp4','webm','mov']},max={img:15,doc:10,vid:100};
+ for(const f of inp.files){const ext=f.name.split('.').pop().toLowerCase();
+  if(!ok[k].includes(ext)){toast('نوع الملف غير مسموح: '+f.name,'err');continue}
+  if(f.size>max[k]*1048576){toast('الملف أكبر من '+max[k]+' ميجا: '+f.name,'err');continue}
+  if(k=='img'){const d=await shrink(f);if(d)A.files.push({k,n:f.name,d});else toast('تعذر قراءة الصورة','err')}else A.files.push({k,n:f.name,s:f.size})}
+ inp.value='';render()}
+function saveNew(){if(!A.files.length&&!A.desc.trim()){toast('أضف صورة أو ملفًا أو وصفًا مختصرًا أولًا','err');A.step=2;return render()}
+ const me=S.user;if(DB.save('achievements',{id:uid(),uid:me.id,name:me.name,spec:me.spec||'',type:A.type,title:A.title.trim(),desc:A.desc.trim(),files:A.files,date:today(),at:new Date().toISOString(),notes:[],needs:''})){
+ modal(`<h3>✅ تم حفظ إنجازك بنجاح</h3><p>حُفظ على هذا الجهاز. ${S.demo?'(بيانات تجريبية)':'وسيُرفع إلى الإنترنت بعد ربط Firebase.'} ${A.files.some(f=>f.k!='img')?'<br><small>ملاحظة: الملفات والفيديوهات يُحفظ اسمها فقط الآن، ويُرفع محتواها عند ربط Firebase Storage.</small>':''}</p><button class="btn" onclick="closeM();go('mine')">عرض إنجازاتي</button>`)}}
+VIEWS.mine=()=>{LF=()=>filt(achOf([S.user.id])).map(a=>achCard(a,'t')).join('')||empty('لا توجد إنجازات مطابقة');return `<h2>إنجازاتي</h2>${fbar(0)}<div id="list">${LF()}</div>`};
+VIEWS.lib=()=>{const L=achOf([S.user.id]).filter(a=>a.type=='وسيلة تعليمية');return `<h2>مكتبة الوسائل التعليمية</h2>${L.map(a=>achCard(a,'t')).join('')||empty('أضف إنجازًا من نوع «وسيلة تعليمية» لتظهر هنا')}`};
+VIEWS.sched=()=>{const s=S.user.sched||{},D=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];return `<h2>جدولي الدراسي</h2><div class="card scr"><table class="tb"><tr><th></th>${[1,2,3,4,5,6].map(p=>`<th>الحصة ${p}</th>`).join('')}</tr>${D.map((d,i)=>`<tr><th>${d}</th>${[1,2,3,4,5,6].map(p=>`<td><input id="s${i}_${p}" value="${esc(s[i+'_'+p]||'')}" placeholder="—"></td>`).join('')}</tr>`).join('')}</table></div><button class="btn" onclick="saveSched()">حفظ الجدول</button>`};
+function saveSched(){const s={};for(let i=0;i<5;i++)for(let p=1;p<=6;p++)s[i+'_'+p]=$('#s'+i+'_'+p).value.trim();S.user.sched=s;DB.save('users',S.user);toast('تم حفظ الجدول')}
+VIEWS.port=()=>{const A_=achOf([S.user.id]);return `<div class="po"><div>${logo(70)}</div><h2>${INST}</h2></div><h2>ملف إنجازي المهني</h2><div class="card"><h3>${esc(S.user.name)}</h3><p>التخصص: ${esc(S.user.spec||'—')} · عدد الإنجازات: ${A_.length}</p>${bars(cnt(A_,a=>a.type))}</div>${A_.map(a=>achCard(a,'v')).join('')||empty('لا توجد إنجازات')}<div class="row no-print"><button class="btn" onclick="print()">🖨️ طباعة / حفظ PDF</button><button class="btn ghost" onclick="exportCSV(achOf(['${S.user.id}']),'ملف-الإنجاز')">📊 تصدير Excel</button></div>`};
+VIEWS.dash=()=>{const T=teachers(),ids=T.map(t=>t.id),AA=achOf(ids),wk=Date.now()-7*864e5;let o=0,d=0,l=0;
+ DB.list('tasks').forEach(t=>{Object.entries(t.recips).filter(([k])=>ids.includes(k)).forEach(([k,r])=>{if(r.done)d++;else if(t.due&&t.due<today())l++;else o++})});
+ return `<h2>أهلًا ${esc(S.user.name)}</h2>${S.user.role=='deputy'&&!T.length?'<div class="warn">لم يفوّضك المدير في متابعة أي تخصص بعد.</div>':''}<div class="stats">${st('👩‍🏫','المدرسون',T.length)}${st('🗃️','الإنجازات',AA.length)}${st('🆕','جديد (7 أيام)',AA.filter(a=>new Date(a.at)>wk).length)}${st('📌','تكليفات مفتوحة',o)}${st('✅','تكليفات منجزة',d)}${st('⏰','تكليفات متأخرة',l,l?'bad':'')}${st('💡','مبادرات وأنشطة',AA.filter(a=>['مبادرة تعليمية','نشاط تعليمي'].includes(a.type)).length)}</div>
+ <div class="two"><div class="card"><h3>الإنجازات حسب التخصص</h3>${bars(cnt(AA,a=>a.spec||'غير محدد'))}</div><div class="card"><h3>الإنجازات حسب النوع</h3>${bars(cnt(AA,a=>a.type))}</div></div>
+ <div class="card"><h3>أحدث مشاركات المدرسين</h3>${AA.slice(0,5).map(a=>achCard(a,'m')).join('')||empty('لم يضف المدرسون إنجازات بعد')}</div>`};
+VIEWS.teachers=()=>{const T=teachers();if(S.tid){const t=T.find(x=>x.id==S.tid);if(!t){S.tid=null;return VIEWS.teachers()}
+ LF=()=>filt(achOf([t.id])).map(a=>achCard(a,'m')).join('')||empty('لا توجد إنجازات مطابقة');
+ return `<div class="po"><div>${logo(70)}</div><h2>${INST}</h2></div><button class="btn ghost sm no-print" onclick="S.tid=null;render()">← المدرسون</button><div class="card"><h3>${esc(t.name)}</h3><p>التخصص: ${esc(t.spec||'—')} · اسم المستخدم: ${esc(t.un)} · الإنجازات: ${achOf([t.id]).length}</p></div>${fbar(0)}<div id="list">${LF()}</div><div class="row no-print"><button class="btn" onclick="print()">🖨️ طباعة ملف الإنجاز / PDF</button><button class="btn ghost" onclick="exportCSV(filt(achOf(['${t.id}'])),'${esc(t.name)}')">📊 تصدير Excel</button></div>`}
+ LF=()=>T.filter(t=>!F.q||t.name.includes(F.q)).map(t=>`<div class="li"><div><b>${esc(t.name)}</b><small> ${esc(t.spec||'')} · ${achOf([t.id]).length} إنجاز</small></div><button class="btn sm" onclick="S.tid='${t.id}';F={q:'',type:'',spec:'',from:''};render()">فتح الملف</button></div>`).join('')||empty('لا يوجد مدرسون');
+ return `<h2>متابعة المدرسين</h2><input placeholder="🔍 بحث باسم المدرس" oninput="setF('q',this.value)"><div class="card" id="list">${LF()}</div>`};
+VIEWS.allach=()=>{const ids=teachers().map(t=>t.id);LF=()=>filt(achOf(ids)).map(a=>achCard(a,'m')).join('')||empty('لا توجد إنجازات مطابقة');
+ return `<h2>كل الإنجازات</h2>${fbar(1)}<div id="list">${LF()}</div><div class="row"><button class="btn" onclick="print()">🖨️ طباعة / PDF</button><button class="btn ghost" onclick="exportCSV(filt(achOf(teachers().map(t=>t.id))),'الإنجازات')">📊 تصدير Excel</button></div>`};
+/* التكليفات */
+const tst=(t,ids)=>{let o=0,d=0,l=0;Object.entries(t.recips).filter(([k])=>!ids||ids.includes(k)).forEach(([k,r])=>{if(r.done)d++;else if(t.due&&t.due<today())l++;else o++});return{o,d,l}};
+VIEWS.tasks=()=>{const r=S.user.role,T=DB.list('tasks').sort((a,b)=>b.at.localeCompare(a.at));
+ if(r=='teacher'){const m=T.filter(t=>t.recips[S.user.id]);return `<h2>التكليفات الواردة</h2>`+(m.map(t=>{const x=t.recips[S.user.id],late=!x.done&&t.due&&t.due<today();return `<div class="card"><span class="tag ${x.done?'ok':late?'bad':''}">${x.done?'تم التسليم':late?'متأخر':'مطلوب'}</span><h4>${esc(t.title)}</h4><p>${esc(t.desc)}</p><small>موعد التسليم: ${t.due||'غير محدد'}${t.files.length?' · مرفقات: '+esc(t.files.join('، ')):''}</small><div class="row">${x.ack?'<small>✔ تم تأكيد الاطلاع</small>':`<button class="btn sm" onclick="ack('${t.id}')">تأكيد الاطلاع</button>`}${x.done?`<small>المرفوع: ${esc(x.file||'ملاحظة نصية')}</small>`:`<button class="btn gold sm" onclick="subM('${t.id}')">رفع المطلوب</button>`}</div></div>`}).join('')||empty('لا توجد تكليفات حاليًا'))}
+ const T_=teachers(),ids=T_.map(t=>t.id),nm=Object.fromEntries(T_.map(t=>[t.id,t.name]));
+ return `<h2>التكليفات</h2>${r=='manager'?'<button class="btn" onclick="taskM()">➕ تكليف جديد</button>':''}`+(T.filter(t=>Object.keys(t.recips).some(k=>ids.includes(k))).map(t=>{const s=tst(t,ids);return `<div class="card"><h4>${esc(t.title)}</h4><small>التسليم: ${t.due||'—'} · مفتوح ${s.o} · منجز ${s.d} · متأخر ${s.l}</small>${Object.entries(t.recips).filter(([k])=>ids.includes(k)).map(([k,x])=>`<div class="li"><span>${esc(nm[k])}</span><small>${x.ack?'اطّلع':'لم يطّلع'} · ${x.done?'سلّم ('+esc(x.file||'نص')+')':'لم يسلّم'}</small></div>`).join('')}</div>`}).join('')||empty('لا توجد تكليفات'))};
+function ack(id){const t=DB.get('tasks',id);t.recips[S.user.id].ack=true;DB.save('tasks',t);toast('تم تأكيد الاطلاع');render()}
+function subM(id){modal(`<h3>رفع المطلوب</h3><input type="file" id="tf" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"><textarea id="tn" rows="3" placeholder="ملاحظة (اختياري)"></textarea><small>يُحفظ اسم الملف فقط حتى يتم ربط Firebase Storage.</small><div class="row"><button class="btn" onclick="subT('${id}')">تسليم</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`)}
+function subT(id){const f=$('#tf').files[0],n=$('#tn').value.trim();if(!f&&!n)return toast('اختر ملفًا أو اكتب ملاحظة','err');if(f&&f.size>10485760)return toast('الحد الأقصى 10 ميجا','err');const t=DB.get('tasks',id),x=t.recips[S.user.id];x.done=true;x.ack=true;x.file=f?f.name:'';x.note=n;DB.save('tasks',t);closeM();toast('تم التسليم');render()}
+function taskM(){const T=U().filter(u=>u.role=='teacher'&&!u.off);modal(`<h3>تكليف جديد</h3><input id="k1" placeholder="عنوان التكليف"><textarea id="k2" rows="3" placeholder="التفاصيل"></textarea><label>موعد التسليم</label><input id="k3" type="date"><label>المرسل إليه</label><select id="k4"><option value="all">جميع المدرسين</option>${[...new Set(T.map(t=>t.spec))].map(s=>`<option value="g:${esc(s)}">مجموعة: ${esc(s)}</option>`).join('')}${T.map(t=>`<option value="u:${t.id}">${esc(t.name)}</option>`).join('')}</select><label>مرفقات</label><input id="k5" type="file" multiple><div class="row"><button class="btn" onclick="saveTask()">إرسال التكليف</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`)}
+function saveTask(){const ti=$('#k1').value.trim(),v=$('#k4').value;if(!ti)return toast('اكتب عنوان التكليف','err');let T=U().filter(u=>u.role=='teacher'&&!u.off);if(v[0]=='g')T=T.filter(t=>t.spec==v.slice(2));if(v[0]=='u')T=T.filter(t=>t.id==v.slice(2));if(!T.length)return toast('لا يوجد مدرسون في هذه المجموعة','err');
+ DB.save('tasks',{id:uid(),title:ti,desc:$('#k2').value.trim(),due:$('#k3').value,files:[...$('#k5').files].map(f=>f.name),at:new Date().toISOString(),recips:Object.fromEntries(T.map(t=>[t.id,{ack:false,done:false}]))});log('إرسال تكليف',ti+' ('+T.length+' مدرس)');closeM();toast('تم إرسال التكليف');render()}
+/* الإعلانات */
+VIEWS.notices=()=>`<h2>الإعلانات والاجتماعات والتعليمات</h2>${S.user.role=='manager'?'<button class="btn" onclick="noticeM()">➕ إعلان جديد</button>':''}${DB.list('notices').reverse().map(n=>`<div class="card"><span class="tag">${esc(n.kind)}</span> <small>${n.date}</small><h4>${esc(n.title)}</h4><p>${esc(n.body)}</p>${S.user.role=='manager'?`<button class="btn red sm" onclick="delN('${n.id}')">حذف</button>`:''}</div>`).join('')||empty('لا توجد إعلانات')}`;
+function noticeM(){modal(`<h3>إعلان جديد</h3><select id="n1"><option>إعلان</option><option>اجتماع</option><option>تعليمات إدارية</option></select><input id="n2" placeholder="العنوان"><textarea id="n3" rows="4" placeholder="النص"></textarea><div class="row"><button class="btn" onclick="saveN()">نشر</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`)}
+function saveN(){const t=$('#n2').value.trim();if(!t)return toast('اكتب العنوان','err');DB.save('notices',{id:uid(),kind:$('#n1').value,title:t,body:$('#n3').value.trim(),date:today()});log('نشر إعلان',t);closeM();render()}
+function delN(id){confirmM('حذف هذا الإعلان؟',()=>{DB.del('notices',id);log('حذف إعلان');render()})}
+/* الحسابات */
+VIEWS.users=()=>{const adm=S.user.role=='admin',L=U().filter(u=>adm||u.role=='teacher');return `<h2>الحسابات</h2><button class="btn" onclick="userM()">➕ إضافة حساب</button><div class="card">${L.map(u=>`<div class="li"><div><b>${esc(u.name)}</b><small> ${ROLES[u.role]} · ${esc(u.spec||'')} · ${esc(u.un)}${u.off?' · معطّل':''}</small></div><div class="row"><button class="btn sm ghost" onclick="userM('${u.id}')">تعديل</button>${u.id!=S.user.id?`<button class="btn sm ${u.off?'':'red'}" onclick="toggleU('${u.id}')">${u.off?'تفعيل':'تعطيل'}</button>`:''}</div></div>`).join('')||empty('لا توجد حسابات')}</div>`};
+function userM(id){const u=id?DB.get('users',id):{},adm=S.user.role=='admin';modal(`<h3>${id?'تعديل حساب':'حساب جديد'}</h3><input id="u_n" placeholder="الاسم" value="${esc(u.name)}"><input id="u_u" placeholder="اسم المستخدم (إنجليزي)" value="${esc(u.un)}"><input id="u_p" type="password" placeholder="${id?'كلمة مرور جديدة (اختياري)':'كلمة المرور (6 أحرف فأكثر)'}">${adm?`<select id="u_r">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${u.role==k?'selected':''}>${v}</option>`).join('')}</select>`:''}<input id="u_s" placeholder="التخصص (للمدرس)" value="${esc(u.spec)}"><input id="u_sc" placeholder="للوكيل: التخصصات المفوَّض بها مفصولة بفاصلة" value="${esc(u.scope)}"><div class="row"><button class="btn" onclick="saveU('${id||''}')">حفظ</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`)}
+async function saveU(id){const g=k=>$('#u_'+k)?.value.trim()||'',n=g('n'),un=g('u').toLowerCase(),p=$('#u_p').value,old=id?DB.get('users',id):null;
+ if(!n||!un)return toast('الاسم واسم المستخدم مطلوبان','err');if((!old&&p.length<6)||(old&&p&&p.length<6))return toast('كلمة المرور 6 أحرف على الأقل','err');if(U().some(u=>u.un==un&&u.id!=id))return toast('اسم المستخدم مستخدم بالفعل؛ اختر اسم مستخدم آخر','err');
+ const role=S.user.role=='admin'?g('r'):'teacher',u={...(old||{id:uid(),off:false}),name:n,un,role,spec:g('s'),scope:g('sc')};if(p)u.h=await hash(p);DB.save('users',u);log(old?'تعديل حساب':'إنشاء حساب',n+' – '+ROLES[role]);closeM();toast('تم الحفظ');render()}
+function toggleU(id){const u=DB.get('users',id);confirmM((u.off?'تفعيل':'تعطيل')+' حساب '+u.name+'؟',()=>{u.off=!u.off;DB.save('users',u);log(u.off?'تعطيل حساب':'تفعيل حساب',u.name);render()})}
+VIEWS.audit=()=>`<h2>سجل العمليات الإدارية</h2><div class="card">${DB.list('audit').reverse().slice(0,100).map(a=>`<div class="li"><div><b>${esc(a.a)}</b> <small>${esc(a.d)}</small></div><small>${esc(a.by)} · ${new Date(a.at).toLocaleString('ar-EG')}</small></div>`).join('')||empty('لا توجد عمليات مسجلة')}</div>`;
+/* المساعد (محلي بسيط) */
+const KW={'درس':'درس متميز','نشاط':'نشاط تعليمي','وسيلة':'وسيلة تعليمية','اختبار':'اختبار أو تقييم','تقييم':'اختبار أو تقييم','ضعف':'علاج ضعف التلاميذ','علاج':'علاج ضعف التلاميذ','مسابقة':'مسابقة','مبادرة':'مبادرة تعليمية','دورة':'دورة تدريبية','ورشة':'تطوير مهني','إدار':'إنجاز إداري'};
+VIEWS.ai=()=>`<h2>✨ المساعد</h2><div class="card"><h3>اقتراح عنوان ووصف وتصنيف</h3><textarea id="ai1" rows="3" placeholder="اكتب ما قمت به بجملة قصيرة"></textarea><button class="btn" onclick="aiS()">اقترح</button><div id="aiout"></div></div>
+<div class="card"><h3>مسودة نشاط تعليمي</h3><input id="ai2" placeholder="موضوع الدرس"><input id="ai3" placeholder="الصف"><button class="btn gold" onclick="aiA()">أعدّ المسودة</button><pre id="aia" style="direction:rtl;text-align:right;white-space:pre-wrap;display:none"></pre></div>
+<small>هذه اقتراحات محلية بسيطة تعمل دون إنترنت. لربط خدمة ذكاء اصطناعي اختياريًا استخدم دالة وسيطة على الخادم (Cloud Function) تحفظ المفتاح هناك، ولا تضعه في هذا الملف.</small>`;
+function aiS(){const t=$('#ai1').value.trim();if(!t)return toast('اكتب وصفًا أولًا','err');let ty='إنجاز آخر';for(const k in KW)if(t.includes(k)){ty=KW[k];break}window._ai={ty,ti:t.split(/\s+/).slice(0,7).join(' '),ds:'تم تنفيذ '+t+' بما يدعم مهارات التلاميذ ويحقق أهداف المنهج، مع توثيق الشواهد.'};
+ $('#aiout').innerHTML=`<p><b>النوع:</b> ${esc(ty)}<br><b>العنوان:</b> ${esc(_ai.ti)}<br><b>الوصف:</b> ${esc(_ai.ds)}</p><button class="btn sm" onclick="useAI()">استخدمه في إنجاز جديد</button>`}
+function useAI(){go('add');A={step:2,type:_ai.ty,files:[],title:_ai.ti,desc:_ai.ds};render()}
+function aiA(){const t=$('#ai2').value.trim(),g=$('#ai3').value.trim();if(!t)return toast('اكتب موضوع الدرس','err');const p=$('#aia');p.style.display='block';p.textContent=`نشاط: ${t} (${g})\nالهدف: أن يتقن التلميذ مهارة ${t}.\nالتمهيد (5 د): سؤال مثير للتفكير.\nالتنفيذ (20 د): عمل جماعي ببطاقات ثم عرض النتائج.\nالتقويم (10 د): أسئلة قصيرة وملاحظة الأداء.\nالواجب: تطبيق بسيط في الكراس.`}
+/* ربط Firebase */
+const RULES=`rules_version = '2';
+service cloud.firestore { match /databases/{db}/documents {
+ function role(){ return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role; }
+ match /users/{u} { allow read: if request.auth.uid == u || role() in ['manager','deputy','admin'];
+                    allow write: if role() in ['manager','admin']; }
+ match /achievements/{a} { allow read: if resource.data.uid == request.auth.uid || role() in ['manager','deputy'];
+   allow create: if request.auth.uid == request.resource.data.uid;
+   allow update, delete: if resource.data.uid == request.auth.uid || role() == 'manager'; }
+}}`;
+VIEWS.fb=()=>`<h2>☁️ ربط Firebase لاحقًا</h2><div class="card"><p><b>الحالة الحالية:</b> هذه النسخة غير متصلة بعد بقاعدة بيانات سحابية. الحسابات والمنشورات والمرفقات محفوظة محليًا على الجهاز الحالي، ولن تنتقل بين أجهزة المعلمين والطلاب قبل إنشاء مشروع Firebase وإضافة إعداداته الحقيقية.</p><ol><li>أنشئ مشروعًا في console.firebase.google.com.</li><li>فعّل Authentication (البريد وكلمة المرور) وأنشئ الحسابات منه.</li><li>فعّل Cloud Firestore وStorage، وانسخ قواعد الأمان أدناه.</li><li>أضف مستند users/{uid} لكل حساب فيه الحقول: role, name, spec.</li><li>استبدل كائن DB في القسم 3 من الملف بنسخة تستخدم Firebase SDK بنفس الدوال (list, save, del, get)، واجعلها async.</li><li>ارفع الصور والملفات إلى Storage واحفظ روابطها في الإنجاز بدل الصور المضغوطة.</li><li>انشر الملف على Firebase Hosting.</li></ol><p>قواعد Firestore مقترحة:</p><pre>${esc(RULES)}</pre><small>يلزم أيضًا ضبط قواعد Storage بحيث لا يقرأ الملفات إلا صاحبها والمدير. الحماية الحقيقية تكون في القواعد على الخادم وليس في الواجهة.</small></div>`;
+
+/* ===== 8. التوسعة المؤسسية: التخصصات والطلاب وأولياء الأمور ===== */
+Object.assign(ROLES,{
+  student:'طالب',parent:'ولي أمر',studentAffairs:'شؤون الطلاب',
+  social:'أخصائي اجتماعي',psych:'أخصائي نفسي',library:'أمين مكتبة',
+  activity:'مسؤول النشاط',quality:'مسؤول الجودة',staff:'موظف إداري',
+  health:'مسؤول الصحة المدرسية',it:'مسؤول التطوير التقني'
+});
+Object.assign(DEF,{student:'studentPortal',parent:'parentPortal',studentAffairs:'studentAdmin',
+  social:'specialist',psych:'specialist',library:'specialist',activity:'specialist',
+  quality:'specialist',staff:'specialist',health:'specialist',it:'specialist'});
+NAV.manager.push(['studentAdmin','🎓','شؤون الطلاب'],['complaints','📨','الشكاوى والاستفسارات'],['progress','📈','متابعة المستوى']);
+NAV.deputy.push(['studentAdmin','🎓','شؤون الطلاب'],['progress','📈','متابعة المستوى']);
+NAV.teacher.push(['progress','📈','مستوى الطلاب'],['messages','✉️','التواصل']);
+NAV.student=[['studentPortal','🏠','الرئيسية'],['myProgress','📊','مستواي الدراسي'],['notices','📢','الإعلانات'],['messages','✉️','رسائلي']];
+NAV.parent=[['parentPortal','🏠','لوحة ولي الأمر'],['myProgress','📊','مستوى الابن'],['complaints','📨','شكوى أو استفسار'],['messages','✉️','التواصل مع الإدارة'],['notices','📢','الإعلانات']];
+NAV.studentAffairs=[['studentAdmin','🎓','شؤون الطلاب'],['progress','📈','متابعة المستوى'],['complaints','📨','الشكاوى'],['notices','📢','الإعلانات']];
+['social','psych','library','activity','quality','staff','health','it'].forEach(r=>{
+  NAV[r]=[['specialist','🏢','لوحتي'],['add','➕','إضافة إنجاز'],['mine','📁','إنجازاتي'],['messages','✉️','التواصل'],['notices','📢','الإعلانات']];
+});
+NAV.admin.push(['complaints','📨','الشكاوى']);
+
+function allStudents(){return U().filter(u=>u.role==='student'&&!u.off)}
+function studentLabel(u){return `${u.name}${u.grade?' · '+u.grade:''}${u.className?' · '+u.className:''}`}
+function portalTile(icon,title,desc,view){
+ return `<button class="portal-tile" onclick="go('${view}')"><span class="tile-icon">${icon}</span><span>${title}</span><small>${desc||''}</small></button>`;
+}
+function goHomeTiles(items){return `<div class="portal-grid">${items.join('')}</div>`}
+function linkedStudent(){
+ const id=S.user.linkedStudentId||S.user.studentId||'';
+ return allStudents().find(x=>x.id===id)||null;
+}
+function myChildProgress(){
+ const child=linkedStudent();return child?DB.list('studentProgress').filter(p=>p.studentId===child.id).sort((a,b)=>b.date.localeCompare(a.date)):[];
+}
+VIEWS.dash=(()=>{
+ const old=VIEWS.dash;
+ return ()=>`${old()}<div class="section-title"><h3>الوصول السريع إلى أقسام المعهد</h3></div>${goHomeTiles([
+ portalTile('🎓','شؤون الطلاب','البيانات والمتابعة','studentAdmin'),
+ portalTile('📈','مستوى الطلاب','الدرجات والتقييمات','progress'),
+ portalTile('📨','الشكاوى والاستفسارات','متابعة رسائل أولياء الأمور','complaints'),
+ portalTile('✉️','التواصل','رسائل المعهد','messages'),
+ portalTile('👩‍🏫','المعلمون','ملفات الإنجاز','teachers'),
+ portalTile('👥','إدارة الحسابات','إضافة أكثر من مدير أو وكيل أو معلم أو طالب أو ولي أمر','users'),
+ portalTile('📢','الإعلانات','التعليمات والاجتماعات','notices')
+])}`;
+})();
+VIEWS.studentPortal=()=>{
+ const me=S.user,pr=DB.list('studentProgress').filter(p=>p.studentId===me.id).sort((a,b)=>b.date.localeCompare(a.date));
+ const avg=pr.length?Math.round(pr.reduce((s,p)=>s+(Number(p.score)||0),0)/pr.length):0;
+ return `<div class="hero"><h2>مرحبًا ${esc(me.name)}</h2><p>بوابتك التعليمية في ${INST}. تابع دروسك وتقدمك وإعلانات معهدك.</p></div>
+ <div class="kpi-grid"><div class="kpi">الصف<b>${esc(me.grade||'غير محدد')}</b></div><div class="kpi">متوسط التقييم<b>${pr.length?avg+'%':'—'}</b></div><div class="kpi">سجلات المتابعة<b>${pr.length}</b></div></div>
+ ${goHomeTiles([portalTile('📊','مستواي الدراسي','نتائج وملاحظات المعلمين','myProgress'),portalTile('📢','الإعلانات','آخر أخبار المعهد','notices'),portalTile('✉️','رسائلي','التواصل مع المعهد','messages')])}
+ <div class="card"><h3>آخر ملاحظات المعلمين</h3>${pr.slice(0,3).map(p=>`<div class="msg-card"><b>${esc(p.subject||'متابعة عامة')}</b><p>${esc(p.note||'لا توجد ملاحظة')}</p><small>${esc(p.teacherName)} · ${p.date} · التقييم ${esc(p.score)}%</small></div>`).join('')||empty('لم تُسجل متابعة دراسية بعد')}</div>`;
+};
+VIEWS.parentPortal=()=>{
+ const child=linkedStudent(),pr=myChildProgress();
+ if(!child)return `<div class="hero"><h2>بوابة ولي الأمر</h2><p>مرحبًا ${esc(S.user.name)}. لم يُربط حسابك بملف طالب حتى الآن.</p></div><div class="warn">يرجى التواصل مع إدارة المعهد لربط حساب ولي الأمر بحساب الابن/الابنة.</div>${goHomeTiles([portalTile('📨','شكوى أو استفسار','إرسال رسالة للإدارة','complaints'),portalTile('✉️','التواصل','متابعة الردود','messages')])}`;
+ const avg=pr.length?Math.round(pr.reduce((s,p)=>s+(Number(p.score)||0),0)/pr.length):0;
+ return `<div class="hero"><h2>مرحبًا ${esc(S.user.name)}</h2><p>متابعة المستوى الدراسي للطالب: ${esc(child.name)}</p></div>
+ <div class="kpi-grid"><div class="kpi">الصف<b>${esc(child.grade||'—')}</b></div><div class="kpi">متوسط التقييم<b>${pr.length?avg+'%':'—'}</b></div><div class="kpi">مرات المتابعة<b>${pr.length}</b></div></div>
+ ${goHomeTiles([portalTile('📊','تفاصيل المستوى','الدرجات وملاحظات المعلمين','myProgress'),portalTile('📨','شكوى أو استفسار','إرسال رسالة للإدارة','complaints'),portalTile('✉️','التواصل مع الإدارة','متابعة الرسائل والردود','messages'),portalTile('📢','إعلانات المعهد','الأخبار والتعليمات','notices')])}
+ <div class="card"><h3>أحدث متابعة للطالب</h3>${pr.slice(0,4).map(p=>`<div class="msg-card"><b>${esc(p.subject||'متابعة عامة')}</b><p>${esc(p.note||'—')}</p><small>${esc(p.teacherName)} · ${p.date} · ${esc(p.score)}%</small></div>`).join('')||empty('لا توجد متابعة مسجلة بعد')}</div>`;
+};
+VIEWS.myProgress=()=>{
+ let child=S.user.role==='parent'?linkedStudent():S.user;
+ if(!child)return `<div class="warn">لا يوجد طالب مرتبط بحسابك. تواصل مع الإدارة.</div>`;
+ const rows=DB.list('studentProgress').filter(p=>p.studentId===child.id).sort((a,b)=>b.date.localeCompare(a.date));
+ return `<h2>السجل الدراسي: ${esc(child.name)}</h2><div class="card"><b>الصف:</b> ${esc(child.grade||'غير محدد')} <b>الفصل:</b> ${esc(child.className||'—')}</div>
+ ${rows.map(p=>`<div class="msg-card"><span class="status">${esc(p.subject||'متابعة عامة')}</span><h3>${esc(p.score)}%</h3><p>${esc(p.note||'لا توجد ملاحظات')}</p><small>المعلم: ${esc(p.teacherName)} · التاريخ: ${p.date}</small></div>`).join('')||empty('لا توجد نتائج أو تقييمات مسجلة حتى الآن')}`;
+};
+VIEWS.studentAdmin=()=>{
+ const students=allStudents();
+ return `<h2>شؤون الطلاب</h2><div class="kpi-grid"><div class="kpi">إجمالي الطلاب<b>${students.length}</b></div><div class="kpi">الصفوف المسجلة<b>${new Set(students.map(s=>s.grade).filter(Boolean)).size}</b></div></div>
+ <div class="card"><h3>سجل الطلاب</h3><input id="studentSearch" placeholder="بحث باسم الطالب أو الصف" oninput="filterStudentRows()"><div id="studentRows">${studentRows(students)}</div></div>`;
+};
+function studentRows(rows){return rows.map(s=>`<div class="li"><div><b>${esc(s.name)}</b><br><small>${esc(s.grade||'—')} · ${esc(s.className||'—')} · ${esc(s.un)}</small></div><button class="btn sm" onclick="studentDetail('${s.id}')">فتح الملف</button></div>`).join('')||empty('لا يوجد طلاب. أضف حساب طالب من إدارة الحسابات.')}
+function filterStudentRows(){const q=$('#studentSearch').value.trim();$('#studentRows').innerHTML=studentRows(allStudents().filter(s=>(s.name+' '+s.grade+' '+s.className).includes(q)))}
+function studentDetail(id){
+ const s=DB.get('users',id),rows=DB.list('studentProgress').filter(p=>p.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));
+ modal(`<h3>${esc(s.name)}</h3><p>${esc(s.grade||'—')} · ${esc(s.className||'—')}</p><h4>سجل المتابعة</h4>${rows.map(p=>`<div class="msg-card">${esc(p.subject)} — ${esc(p.score)}%<p>${esc(p.note)}</p><small>${p.date} · ${esc(p.teacherName)}</small></div>`).join('')||empty('لا توجد متابعات')}<button class="btn ghost" onclick="closeM()">إغلاق</button>`);
+}
+VIEWS.progress=()=>{
+ const students=allStudents();
+ return `<h2>متابعة المستوى الدراسي</h2><div class="card"><h3>إضافة تقييم لطالب</h3><label>الطالب</label><select id="pr_student">${students.map(s=>`<option value="${s.id}">${esc(studentLabel(s))}</option>`).join('')}</select><label>المادة / المهارة</label><input id="pr_subject" placeholder="مثل: اللغة العربية – الفهم القرائي"><label>درجة التقييم من 100</label><input id="pr_score" type="number" min="0" max="100" placeholder="مثال: 85"><label>ملاحظات وتوصيات لولي الأمر</label><textarea id="pr_note" rows="3" placeholder="اكتب مستوى الطالب ونقاط القوة وما يحتاج إلى دعم"></textarea><button class="btn" onclick="saveProgress()">حفظ التقييم</button></div>
+ <div class="card"><h3>أحدث التقييمات</h3>${DB.list('studentProgress').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(p=>`<div class="li"><span><b>${esc(p.studentName)}</b><br><small>${esc(p.subject)} · ${p.date}</small></span><span class="status">${esc(p.score)}%</span></div>`).join('')||empty('لا توجد تقييمات بعد')}</div>`;
+};
+function saveProgress(){
+ const sid=$('#pr_student')?.value,st=DB.get('users',sid),subject=$('#pr_subject').value.trim(),score=Number($('#pr_score').value),note=$('#pr_note').value.trim();
+ if(!st||!subject||!Number.isFinite(score)||score<0||score>100)return toast('أكمل الطالب والمادة ودرجة صحيحة من 0 إلى 100','err');
+ DB.save('studentProgress',{id:uid(),studentId:sid,studentName:st.name,subject,score,note,teacherName:S.user.name,date:today()});
+ log('إضافة تقييم طالب',st.name+' – '+subject);toast('تم حفظ التقييم وإتاحته في بوابة ولي الأمر');render();
+}
+VIEWS.specialist=()=>{
+ const role=ROLES[S.user.role]||'موظف المعهد',mine=achOf([S.user.id]);
+ return `<div class="hero"><h2>لوحة ${esc(role)}</h2><p>${esc(S.user.name)} · ${INST}</p></div>
+ <div class="kpi-grid"><div class="kpi">إنجازاتي<b>${mine.length}</b></div><div class="kpi">آخر تحديث<b>${mine[0]?.date||'—'}</b></div></div>
+ ${goHomeTiles([portalTile('➕','توثيق إنجاز','إضافة صور أو ملفات أو فيديو','add'),portalTile('📁','ملفي المهني','عرض إنجازاتي','mine'),portalTile('✉️','التواصل','رسائل الإدارة','messages'),portalTile('📢','الإعلانات','التعليمات والاجتماعات','notices')])}
+ <div class="card"><h3>أحدث إنجازاتي</h3>${mine.slice(0,3).map(a=>achCard(a,'t')).join('')||empty('ابدأ بتوثيق إنجازاتك')}</div>`;
+};
+VIEWS.complaints=()=>{
+ const own=S.user.role==='parent'?DB.list('complaints').filter(c=>c.uid===S.user.id):DB.list('complaints').slice().sort((a,b)=>b.at.localeCompare(a.at));
+ const form=S.user.role==='parent'?`<div class="card"><h3>إرسال شكوى أو استفسار إلى إدارة المعهد</h3><select id="cp_kind"><option>استفسار</option><option>شكوى</option><option>مقترح</option><option>طلب مقابلة</option></select><input id="cp_title" placeholder="عنوان الرسالة"><textarea id="cp_body" rows="4" placeholder="اكتب التفاصيل بوضوح"></textarea><button class="btn" onclick="sendComplaint()">إرسال إلى الإدارة</button></div>`:'';
+ return `<h2>الشكاوى والاستفسارات</h2>${form}<div class="card"><h3>${S.user.role==='parent'?'رسائلي السابقة':'الوارد إلى الإدارة'}</h3>${own.map(c=>`<div class="msg-card"><span class="status">${esc(c.kind)} · ${esc(c.status||'جديدة')}</span><h4>${esc(c.title)}</h4><p>${esc(c.body)}</p><small>${esc(c.name)} · ${c.date}</small>${c.reply?`<div class="note"><b>رد الإدارة:</b> ${esc(c.reply)}</div>`:''}${['manager','admin','deputy'].includes(S.user.role)?`<div class="row"><button class="btn sm" onclick="replyComplaint('${c.id}')">الرد على الرسالة</button><button class="btn ghost sm" onclick="markComplaint('${c.id}')">تحديث الحالة</button></div>`:''}</div>`).join('')||empty('لا توجد رسائل حتى الآن')}</div>`;
+};
+function sendComplaint(){
+ const title=$('#cp_title').value.trim(),body=$('#cp_body').value.trim();
+ if(!title||!body)return toast('اكتب عنوان الرسالة وتفاصيلها','err');
+ DB.save('complaints',{id:uid(),uid:S.user.id,name:S.user.name,kind:$('#cp_kind').value,title,body,status:'جديدة',date:today(),at:new Date().toISOString(),reply:''});
+ toast('تم تسجيل رسالتك لدى إدارة المعهد');render();
+}
+function replyComplaint(id){
+ const c=DB.get('complaints',id);
+ modal(`<h3>الرد على ${esc(c.name)}</h3><textarea id="cp_reply" rows="4" placeholder="اكتب رد الإدارة">${esc(c.reply||'')}</textarea><div class="row"><button class="btn" onclick="saveComplaintReply('${id}')">حفظ الرد</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`);
+}
+function saveComplaintReply(id){const c=DB.get('complaints',id);c.reply=$('#cp_reply').value.trim();c.status='تم الرد';DB.save('complaints',c);log('الرد على رسالة ولي أمر',c.name);closeM();render()}
+function markComplaint(id){const c=DB.get('complaints',id);c.status=c.status==='قيد المتابعة'?'جديدة':'قيد المتابعة';DB.save('complaints',c);render()}
+VIEWS.messages=()=>{
+ const rows=DB.list('messages').filter(m=>m.to===S.user.id||m.from===S.user.id).sort((a,b)=>b.at.localeCompare(a.at));
+ const people=U().filter(u=>u.id!==S.user.id&&!u.off&&(['manager','deputy','admin'].includes(u.role)||S.user.role==='manager'));
+ return `<h2>مركز التواصل الداخلي</h2><div class="card"><h3>رسالة جديدة</h3><select id="msg_to">${people.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(ROLES[p.role])}</option>`).join('')}</select><input id="msg_title" placeholder="موضوع الرسالة"><textarea id="msg_body" rows="3" placeholder="اكتب رسالتك"></textarea><button class="btn" onclick="sendMessage()">إرسال</button></div><div class="card"><h3>محادثاتي</h3>${rows.map(m=>`<div class="msg-card"><b>${m.from===S.user.id?'إلى: '+esc(m.toName):'من: '+esc(m.fromName)}</b><h4>${esc(m.title)}</h4><p>${esc(m.body)}</p><small>${m.date}</small></div>`).join('')||empty('لا توجد رسائل')}</div>`;
+};
+function sendMessage(){
+ const to=$('#msg_to').value,title=$('#msg_title').value.trim(),body=$('#msg_body').value.trim(),target=DB.get('users',to);
+ if(!to||!title||!body)return toast('أكمل بيانات الرسالة','err');
+ DB.save('messages',{id:uid(),from:S.user.id,fromName:S.user.name,to,toName:target?.name||'',title,body,date:today(),at:new Date().toISOString()});
+ toast('تم إرسال الرسالة');render();
+}
+/* حقول بيانات الطالب وربط ولي الأمر بحسابه */
+userM=function(id){
+ const u=id?DB.get('users',id):{},isAdmin=['admin','manager'].includes(S.user.role);
+ const roles=Object.entries(ROLES).filter(([k])=>k!=='admin'||S.user.role==='admin');
+ modal(`<h3>${id?'تعديل حساب':'حساب جديد'}</h3><label>الاسم الكامل</label><input id="u_n" placeholder="الاسم" value="${esc(u.name)}">
+ <label>اسم المستخدم (اختياري؛ يُنشأ تلقائيًا إذا تركته فارغًا)</label><input id="u_u" placeholder="اتركه فارغًا لإنشاء اسم تلقائي" value="${esc(u.un)}">
+ <label>كلمة المرور</label><input id="u_p" type="password" placeholder="${id?'اتركه فارغًا للاحتفاظ بكلمة المرور':'6 أحرف فأكثر'}">
+ <label>نوع الحساب / الصلاحية</label>${isAdmin?`<select id="u_r">${roles.map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}</select>`:`<input value="${esc(ROLES[u.role]||'مدرس')}" disabled><input id="u_r" type="hidden" value="teacher">`}
+ <label>التخصص أو القسم</label><input id="u_s" placeholder="مثل: اللغة العربية أو شؤون الطلاب" value="${esc(u.spec)}">
+ <label>الصف الدراسي (للطالب)</label><input id="u_grade" placeholder="مثل: الصف الرابع الابتدائي" value="${esc(u.grade)}">
+ <label>الفصل</label><input id="u_class" placeholder="مثل: 4/أ" value="${esc(u.className)}">
+ <label>ربط حساب ولي الأمر بالطالب</label><select id="u_child"><option value="">غير مرتبط</option>${allStudents().map(st=>`<option value="${st.id}" ${u.linkedStudentId===st.id?'selected':''}>${esc(studentLabel(st))}</option>`).join('')}</select>
+ <div class="row"><button class="btn" onclick="saveU('${id||''}')">حفظ الحساب</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`);
+};
+function makeUsername(name){
+ const base=(String(name||'user').trim().toLowerCase().replace(/\s+/g,'_').replace(/[^\w\u0600-\u06FF-]/g,'').slice(0,24)||'user');
+ let candidate=base,n=2;while(U().some(x=>x.un===candidate))candidate=base+'_'+(n++);return candidate;
+}
+saveU=async function(id){
+ const g=k=>$('#u_'+k)?.value.trim()||'',n=g('n'),typedUn=g('u').toLowerCase(),p=$('#u_p').value,old=id?DB.get('users',id):null;
+ if(!n)return toast('اكتب الاسم الكامل أولًا','err');
+ if((!old&&p.length<6)||(old&&p&&p.length<6))return toast('كلمة المرور 6 أحرف على الأقل','err');
+ const un=typedUn||makeUsername(n);
+ if(U().some(u=>u.un===un&&u.id!==id))return toast('اسم المستخدم مستخدم بالفعل؛ اكتب اسمًا آخر أو اترك الحقل فارغًا لإنشاء اسم تلقائي','err');
+ const role=$('#u_r')?.value||'teacher',u={...(old||{id:uid(),off:false}),name:n,un,role,spec:g('s'),grade:g('grade'),className:g('class'),linkedStudentId:g('child')};
+ if(p)u.h=await hash(p);if(!old&&!u.h)return toast('أدخل كلمة مرور لا تقل عن 6 أحرف','err');
+ DB.save('users',u);log(old?'تعديل حساب':'إنشاء حساب',n+' – '+(ROLES[role]||role));closeM();
+ if(!old)modal(`<h3>تم إنشاء الحساب بنجاح</h3><p>الاسم: <b>${esc(n)}</b></p><p>الصفة: <b>${esc(ROLES[role]||role)}</b></p><p>اسم المستخدم: <b dir="ltr">${esc(un)}</b></p><p class="warn">احتفظ باسم المستخدم وكلمة المرور لإرسالها لصاحب الحساب.</p><div class="row"><button class="btn" onclick="GenCopy('${esc(un)}')">نسخ اسم المستخدم</button><button class="btn ghost" onclick="closeM();render()">إغلاق</button></div>`);else{toast('تم حفظ التعديلات');render()}
+};
+function GenCopy(t){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toast('تم نسخ اسم المستخدم')).catch(()=>toast('اسم المستخدم: '+t));else toast('اسم المستخدم: '+t)}
+function profileM(){const u=S.user;modal(`<h3>تعديل بيانات الحساب</h3><label>الاسم الظاهر في البرنامج</label><input id="pf_name" value="${esc(u.name)}"><label>اسم المستخدم</label><input id="pf_un" value="${esc(u.un)}"><label>كلمة مرور جديدة (اختياري)</label><input id="pf_pass" type="password" placeholder="اتركه فارغًا للاحتفاظ بكلمة المرور"><div class="row"><button class="btn" onclick="saveProfile()">حفظ التعديلات</button><button class="btn ghost" onclick="closeM()">إلغاء</button></div>`)}
+async function saveProfile(){
+ const name=$('#pf_name').value.trim(),un=$('#pf_un').value.trim().toLowerCase(),pass=$('#pf_pass').value;
+ if(!name||!un)return toast('الاسم واسم المستخدم مطلوبان','err');if(U().some(x=>x.un===un&&x.id!==S.user.id))return toast('اسم المستخدم مستخدم بالفعل','err');if(pass&&pass.length<6)return toast('كلمة المرور 6 أحرف على الأقل','err');
+ const oldName=S.user.name;S.user.name=name;S.user.un=un;if(pass)S.user.h=await hash(pass);DB.save('users',S.user);
+ DB.list('achievements').filter(a=>a.uid===S.user.id).forEach(a=>{a.name=name;DB.save('achievements',a)});log('تعديل بيانات الحساب',oldName+' ← '+name);closeM();toast('تم تحديث بيانات حسابك');render();
+}
+/* تخزين الفيديوهات كملفات فعلية في IndexedDB؛ لا يفرض البرنامج حدًا مصطنعًا للحجم أو المدة */
+const VIDEO_DB='maahadi_video_files_v1';
+function videoDB(){return new Promise((resolve,reject)=>{const q=indexedDB.open(VIDEO_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore('videos');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+async function putVideo(id,blob){const db=await videoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('videos','readwrite');tx.objectStore('videos').put(blob,id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
+async function getVideo(id){const db=await videoDB();return new Promise((resolve,reject)=>{const q=db.transaction('videos').objectStore('videos').get(id);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+async function hydrateVideos(root=document){for(const el of root.querySelectorAll('[data-video-id]')){try{const blob=await getVideo(el.dataset.videoId);if(blob){const url=URL.createObjectURL(blob);el.src=url;el.load()}}catch(e){console.warn('تعذر تحميل الفيديو',e)}}}
+addF=async function(inp,k){
+ const ok={img:['jpg','jpeg','png','webp','heic'],doc:['pdf','doc','docx','ppt','pptx'],vid:['mp4','webm','mov','m4v','ogg']};
+ for(const f of inp.files){const ext=f.name.split('.').pop().toLowerCase();
+  if(!ok[k].includes(ext)){toast('نوع الملف غير مدعوم: '+f.name,'err');continue}
+  if(k==='img'){if(f.size>15*1048576){toast('حجم الصورة كبير؛ اختر صورة أصغر','err');continue}const d=await shrink(f);if(d)A.files.push({k,n:f.name,d,s:f.size});}
+  else if(k==='vid'){try{const id='video_'+uid();await putVideo(id,f);A.files.push({k,n:f.name,videoId:id,s:f.size,mime:f.type||'video/mp4'});toast('تم إرفاق الفيديو: '+f.name)}catch(e){toast('تعذر حفظ الفيديو؛ قد تكون مساحة الجهاز غير كافية','err')}}
+  else {const d=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>resolve(null);r.readAsDataURL(f)});if(d)A.files.push({k,n:f.name,d,s:f.size});else toast('تعذرت قراءة الملف','err')}
+ }
+ inp.value='';render();
+};
+/* عرض روابط تنزيل ومشاهدة المرفقات في بطاقة الإنجاز */
+achCard=function(a,m){
+ const im=(a.files||[]).filter(f=>f.k==='img'),fl=(a.files||[]).filter(f=>f.k!=='img'),ic=(TYPES.find(t=>t[0]===a.type)||[0,'⭐'])[1];
+ return `<div class="ach"><div class="th">${im[0]?`<img src="${im[0].d}" alt="" onclick="zoom('${a.id}')">`:`<span>${ic}</span>`}</div><div class="ab"><span class="tag">${esc(a.type)}</span><h4>${esc(a.title||'إنجاز بدون عنوان')}</h4><small>${m!=='t'?esc(a.name)+' · '+esc(a.spec)+' · ':''}${a.date}</small>${a.desc?`<p>${esc(a.desc)}</p>`:''}
+ ${im.length?`<small>📷 ${im.length} صورة</small>`:''}
+ ${fl.map(f=>f.k==='vid'&&f.videoId?`<div style="width:100%;margin:10px 0"><b>🎬 ${esc(f.n)}</b><video data-video-id="${esc(f.videoId)}" controls playsinline preload="metadata" style="display:block;width:100%;max-width:720px;border-radius:12px;background:#111;margin-top:6px"></video></div>`:f.d?`<button type="button" class="chip" onclick="dlUrl('${f.d}','${esc(f.n)}')">📄 ${esc(f.n)} – فتح / تنزيل</button>`:`<span class="chip">📎 ${esc(f.n)}</span>`).join('')}
+ ${(a.notes||[]).map(n=>`<div class="note">📝 ${esc(n.by)}: ${esc(n.t)}</div>`).join('')}${a.needs?`<div class="warn">مطلوب استكمال: ${esc(a.needs)}</div>`:''}
+ <div class="row no-print">${im.length?`<button class="btn ghost sm" onclick="zoom('${a.id}')">فتح الصور</button>`:''}${m==='t'?`<button class="btn sm" onclick="editA('${a.id}')">تعديل</button><button class="btn red sm" onclick="delA('${a.id}')">حذف</button>`:''}${m==='m'?`<button class="btn sm" onclick="noteA('${a.id}')">ملاحظة</button><button class="btn gold sm" onclick="needA('${a.id}')">طلب استكمال</button>${S.user.role==='manager'?`<button class="btn red sm" onclick="delA('${a.id}')">حذف</button>`:''}`:''}</div></div></div>`;
+};
+/* شاشة دخول توضح الحسابات والصلاحيات */
+const oldLoginV=loginV;
+loginV=function(){return oldLoginV()};
+
+/* إتاحة إدارة حسابات جميع فئات المعهد للمدير ومسؤول النظام */
+VIEWS.users=()=>{
+ const L=U().filter(u=>S.user.role==='admin'||S.user.role==='manager'||u.role==='teacher');
+ return `<h2>إدارة الحسابات والصلاحيات</h2><div class="card"><p class="mut">يمكنك إضافة حسابات متعددة لكل صفة: أكثر من مدير أو وكيل أو معلم أو طالب أو ولي أمر. لا يشترط اختلاف الأسماء؛ الاختلاف مطلوب فقط في اسم المستخدم. اترك اسم المستخدم فارغًا ليُنشأ تلقائيًا.</p><button class="btn" onclick="userM()">➕ إضافة حساب جديد</button>
+ ${L.map(u=>`<div class="li"><div><b>${esc(u.name)}</b><br><small>${esc(ROLES[u.role]||u.role)} · ${esc(u.spec||'')} · ${esc(u.un)}${u.grade?' · '+esc(u.grade):''}${u.off?' · معطّل':''}</small></div><div class="row"><button class="btn sm ghost" onclick="userM('${u.id}')">تعديل</button>${u.id!==S.user.id?`<button class="btn sm ${u.off?'':'red'}" onclick="toggleU('${u.id}')">${u.off?'تفعيل':'تعطيل'}</button>`:''}</div></div>`).join('')||empty('لا توجد حسابات')}</div>`;
+};
+
+
+/* ===== الحسابات الأساسية لمعهد آل سهمود – وفق قاعدة بيانات المعهد ===== */
+async function seedInstitutionAccounts(){
+  DB.ns='mhd_portal_register_v1_';
+  const initial=[
+    {name:"خليل عادل تعيلب",un:"خليل عادل تعيلب",pass:"Khalil@2026#M",role:"manager",spec:""},
+    {name:"يوسف محمد يوسف",un:"يوسف محمد يوسف",pass:"Yousef@2026#D",role:"deputy",spec:"الدراسات"},
+    {name:"انيس منصور محمد السيد",un:"انيس منصور محمد السيد",pass:"Sahm@2026T01",role:"teacher",spec:"القرآن الكريم"},
+    {name:"على عبده حسن كعكوره",un:"على عبده حسن كعكوره",pass:"Sahm@2026T02",role:"teacher",spec:"القرآن الكريم"},
+    {name:"محمد الحسيني محمد حسن",un:"محمد الحسيني محمد حسن",pass:"Sahm@2026T03",role:"teacher",spec:"القرآن الكريم"},
+    {name:"سمر سيد محفوظ خليل",un:"سمر سيد محفوظ خليل",pass:"Sahm@2026T04",role:"teacher",spec:"القرآن الكريم"},
+    {name:"شيماء جابر مصطفى",un:"شيماء جابر مصطفى",pass:"Sahm@2026T05",role:"teacher",spec:"القرآن الكريم"},
+    {name:"ايات سمير عبد الله حسن",un:"ايات سمير عبد الله حسن",pass:"Sahm@2026T06",role:"teacher",spec:"اللغة العربية"},
+    {name:"رشا عبد القادر عبد العزيز",un:"رشا عبد القادر عبد العزيز",pass:"Sahm@2026T07",role:"teacher",spec:"اللغة العربية"},
+    {name:"رانية احمد عبد السلام",un:"رانية احمد عبد السلام",pass:"Sahm@2026T08",role:"teacher",spec:"اللغة العربية"},
+    {name:"ايمان عبد الموجود محمد",un:"ايمان عبد الموجود محمد",pass:"Sahm@2026T09",role:"teacher",spec:"اللغة العربية"},
+    {name:"أمينه رجب سيد أحمد",un:"أمينه رجب سيد أحمد",pass:"Sahm@2026T10",role:"teacher",spec:"اللغة العربية"},
+    {name:"ايمان محمد على جمال الدين",un:"ايمان محمد على جمال الدين",pass:"Sahm@2026T11",role:"teacher",spec:"اللغة العربية"},
+    {name:"مروه على عمرو محمد",un:"مروه على عمرو محمد",pass:"Sahm@2026T12",role:"teacher",spec:"اللغة العربية"},
+    {name:"نعمة احمد محمد سالم",un:"نعمة احمد محمد سالم",pass:"Sahm@2026T13",role:"teacher",spec:"اللغة العربية"},
+    {name:"حسين محمد هلال حسين",un:"حسين محمد هلال حسين",pass:"Sahm@2026T14",role:"teacher",spec:"الرياضيات"},
+    {name:"محمد راضى عبد المطلب ابراهيم",un:"محمد راضى عبد المطلب ابراهيم",pass:"Sahm@2026T15",role:"teacher",spec:"الرياضيات"},
+    {name:"نوره غويل احمد محمد",un:"نوره غويل احمد محمد",pass:"Sahm@2026T16",role:"teacher",spec:"الرياضيات"},
+    {name:"سعاد فؤاد آدم بشير",un:"سعاد فؤاد آدم بشير",pass:"Sahm@2026T17",role:"teacher",spec:"الرياضيات"},
+    {name:"هبه محمود مصطفى متولى",un:"هبه محمود مصطفى متولى",pass:"Sahm@2026T18",role:"teacher",spec:"الرياضيات"},
+    {name:"منى ابراهيم  احمد على",un:"منى ابراهيم احمد على",pass:"Sahm@2026T19",role:"teacher",spec:"الرياضيات"},
+    {name:"شريهان محى الدين عبدالعزيز",un:"شريهان محى الدين عبدالعزيز",pass:"Sahm@2026T20",role:"teacher",spec:"الرياضيات"},
+    {name:"رشا عبدالوهاب حسين",un:"رشا عبدالوهاب حسين",pass:"Sahm@2026T21",role:"teacher",spec:"اللغة الإنجليزية"},
+    {name:"سحر حازم على احمد",un:"سحر حازم على احمد",pass:"Sahm@2026T22",role:"teacher",spec:"اللغة الإنجليزية"},
+    {name:"شيماء عادل رزق محمد",un:"شيماء عادل رزق محمد",pass:"Sahm@2026T23",role:"teacher",spec:"اللغة الإنجليزية"},
+    {name:"سمير محمد علي محمود",un:"سمير محمد علي محمود",pass:"Sahm@2026T24",role:"teacher",spec:"اللغة الإنجليزية"},
+    {name:"هالة محمد احمد محمد",un:"هالة محمد احمد محمد",pass:"Sahm@2026T25",role:"teacher",spec:"الحاسب الآلي"},
+    {name:"شيماء حشمت احمد نور الدين",un:"شيماء حشمت احمد نور الدين",pass:"Sahm@2026T26",role:"teacher",spec:"التربية الرياضية"},
+    {name:"اميرة عادل رزق محمد",un:"اميرة عادل رزق محمد",pass:"Sahm@2026T27",role:"teacher",spec:"العلوم"},
+    {name:"وفاء احمد احمد مصطفى",un:"وفاء احمد احمد مصطفى",pass:"Sahm@2026T28",role:"teacher",spec:"التربية الفنية"},
+    {name:"نها محمد ابو اليزيد",un:"نها محمد ابو اليزيد",pass:"Sahm@2026T29",role:"teacher",spec:"الخط العربي"},
+    {name:"شيماء عبد المنعم السيد",un:"شيماء عبد المنعم السيد",pass:"Sahm@2026T30",role:"teacher",spec:"القرآن الكريم"},
+    {name:"ريهام نور بكر حسانين",un:"ريهام نور بكر حسانين",pass:"Sahm@2026T31",role:"teacher",spec:"إدارية"},
+    {name:"اميرة على محمد سيد",un:"اميرة على محمد سيد",pass:"Sahm@2026T32",role:"teacher",spec:"رياض الأطفال"},
+    {name:"نورا جمعه سليم حسان",un:"نورا جمعه سليم حسان",pass:"Sahm@2026T33",role:"teacher",spec:"رياض الأطفال"},
+    {name:"اميرة مجدى خليل ابو المجد",un:"اميرة مجدى خليل ابو المجد",pass:"Sahm@2026T34",role:"teacher",spec:"رياض الأطفال"},
+    {name:"تغريد عادل محمد ابو هاشم",un:"تغريد عادل محمد ابو هاشم",pass:"Sahm@2026T35",role:"teacher",spec:"رياض الأطفال"},
+    {name:"صفاء سالم عبد الرحمن عيد",un:"صفاء سالم عبد الرحمن عيد",pass:"Sahm@2026T36",role:"teacher",spec:"رياض الأطفال"},
+    {name:"هناء رجب محمد ابراهيم",un:"هناء رجب محمد ابراهيم",pass:"Sahm@2026T37",role:"teacher",spec:"رياض الأطفال"},
+    {name:"مروه حسين جابر خليل",un:"مروه حسين جابر خليل",pass:"Sahm@2026T38",role:"teacher",spec:"رياض الأطفال"},
+    {name:"مايسه صلاح حسين حبيب",un:"مايسه صلاح حسين حبيب",pass:"Sahm@2026T39",role:"teacher",spec:"أخصائية"},
+    {name:"نهله اسماعيل حسن يوسف",un:"نهله اسماعيل حسن يوسف",pass:"Sahm@2026T40",role:"teacher",spec:"أخصائية"},
+  ];
+  const allowed=new Set(initial.map(a=>a.un));
+  // تعطيل الحسابات المؤسسية القديمة غير الموجودة في القائمة المعتمدة.
+  for(const old of U().filter(u=>u.institutionSeed && !allowed.has(u.un))){old.off=true;DB.save('users',old)}
+  for(const a of initial){
+    const users=U();
+    const existing=users.find(u=>u.un===a.un);
+    const record={...(existing||{}),id:existing?.id||uid(),name:a.name,un:a.un,role:a.role,spec:a.spec,scope:a.role==='deputy'?'القرآن الكريم،اللغة العربية،الرياضيات،اللغة الإنجليزية،الحاسب الآلي،العلوم،التربية الرياضية،التربية الفنية،الخط العربي،الخط،رياض الأطفال':'',h:await hash(a.pass),off:false,institutionSeed:true,updatedAt:new Date().toISOString()};
+    DB.save('users',record);
+  }
+  // تصحيح أي حساب قديم لإيمان إذا كان محفوظًا بالخطأ بصفة شيخ المعهد.
+  const normalizeArabicName=n=>String(n||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ىي]/g,'ي').replace(/\s+/g,' ').trim();
+  const emanAliases=new Set(['ايمان محمد على جمال الدين','ايمان محمد علي جمال الدين'].map(normalizeArabicName));
+  for(const old of U()){
+    const clean=normalizeArabicName(old.name);
+    const target=emanAliases.has(clean) || (clean.includes('ايمان') && clean.includes('محمد') && clean.includes('جمال الدين'));
+    if(target){old.role='teacher';old.spec=old.spec||'اللغة العربية';old.name='ايمان محمد على جمال الدين';old.off=false;DB.save('users',old);}
+  }
+}
+/* نهاية حسابات المعهد */
+
+
+/* ===== 9. تسجيل ذاتي مباشر لكل فئة مع حفظ الحساب ===== */
+/* الاحتفاظ بتسجيل الدخول: لا تُمسح الجلسة عند فتح الصفحة (يُمسح فقط عند الضغط على خروج) */
+function registerPortal(e){
+ e.preventDefault();
+ DB.ns='mhd_portal_register_v1_';
+ const f=e.target;
+ const name=f.rname.value.trim(),typedUn=f.runame.value.trim().toLowerCase(),pass=f.rpass.value;
+ const role=f.rrole.value,spec=f.rspec.value.trim(),grade=f.rgrade.value.trim(),className=f.rclass.value.trim();
+ const childUn=(f.rchild.value||'').trim().toLowerCase();
+ if(!name||!pass)return toast('اكتب الاسم وكلمة المرور','err');
+ if(pass.length<6)return toast('يجب أن تتكون كلمة المرور من 6 أحرف على الأقل','err');
+ const un=typedUn||makeUsername(name);
+ if(U().some(x=>x.un===un))return toast('اسم المستخدم مستخدم بالفعل. اتركه فارغًا ليُنشأ تلقائيًا','err');
+ let linkedStudentId='';
+ if(role==='parent'&&childUn){
+   const child=U().find(x=>x.un===childUn&&x.role==='student');
+   if(!child)return toast('لم نعثر على طالب بهذا الاسم المستخدم. يمكنك ترك الحقل فارغًا وربط الطالب لاحقًا','err');
+   linkedStudentId=child.id;
+ }
+ (async()=>{
+   const u={id:uid(),name,un,role,spec,grade,className,linkedStudentId,h:await hash(pass),off:false,createdAt:new Date().toISOString()};
+   if(!DB.save('users',u))return;
+   S.demo=false;start(u);
+   modal(`<h3>مرحبًا بك، ${esc(name)}</h3><p>تم إنشاء حسابك والدخول إلى لوحتك.</p><p>اسم المستخدم الخاص بك: <b dir="ltr">${esc(un)}</b></p><p class="warn">احتفظ باسم المستخدم وكلمة المرور لتسجيل الدخول لاحقًا.</p><button class="btn" onclick="closeM()">متابعة إلى لوحتي</button>`);
+ })();
+}
+function loginV(){
+ DB.ns='mhd_portal_register_v1_';
+ return `<div class="login"><div class="lc">${logo(112)}
+ <h1>${INST}</h1><b>معهدي الذكي</b><p>${SLOGAN}</p>
+ <div class="card" style="text-align:right;margin:12px 0">
+ <h3 style="text-align:center">تسجيل الدخول</h3>
+ <form onsubmit="doLogin(event)">
+ <label>اسم المستخدم</label><input name="u" dir="auto" placeholder="اكتب الاسم الكامل للمعلم أو المسؤول" autocomplete="username" required>
+ <label>كلمة المرور</label><input name="p" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
+ <button class="btn" style="width:100%">دخول إلى لوحتي</button></form></div>
+ <small>الحسابات محفوظة في مساحة التخزين المحلية لهذا المتصفح والجهاز. لا تنتقل تلقائيًا إلى أجهزة أخرى.</small>
+ </div></div>`;
+}
+async function doLogin(e){
+ e.preventDefault();DB.ns='mhd_portal_register_v1_';
+ const f=e.target,un=f.u.value.trim().replace(/\\s+/g,' ').toLowerCase(),h=await hash(f.p.value),u=U().find(x=>x.un===un&&x.h===h);
+ if(!u)return toast('اسم المستخدم أو كلمة المرور غير صحيحة','err');
+ if(u.off)return toast('هذا الحساب معطّل. تواصل مع إدارة المعهد','err');
+ S.demo=false;start(u);
+}
+
+
+/* ===== ربط كل طالب بمعلمه وإظهار طلاب المعلم فقط ===== */
+const NON_TEACHING=['إدارية','أخصائية'];
+function activeTeachers(){return U().filter(u=>u.role==='teacher'&&!u.off&&!NON_TEACHING.includes((u.spec||'').trim())).sort((a,b)=>a.name.localeCompare(b.name,'ar'));}
+function studentsOfTeacher(teacherId){return allStudents().filter(st=>st.teacherId===teacherId);}
+function visibleStudents(){return S.user.role==='teacher'?studentsOfTeacher(S.user.id):allStudents();}
+NAV.teacher.push(['studentAdmin','🎓','طلابي']);
+NAV.teacher.push(['teacherContent','📚','محتوى الطلاب']);
+// صفحة الطلاب: المعلم يرى الطلاب المرتبطين بحسابه فقط، والإدارة ترى الجميع.
+VIEWS.studentAdmin=()=>{
+ const students=visibleStudents();
+ const teacherMode=S.user.role==='teacher';
+ return `<h2>${teacherMode?'طلابي':'شؤون الطلاب'}</h2><div class="kpi-grid"><div class="kpi">${teacherMode?'عدد طلابي':'إجمالي الطلاب'}<b>${students.length}</b></div><div class="kpi">الصفوف المسجلة<b>${new Set(students.map(s=>s.grade).filter(Boolean)).size}</b></div></div>
+ <div class="card"><h3>${teacherMode?'قائمة الطلاب المسجلين لديك':'سجل الطلاب'}</h3><input id="studentSearch" placeholder="بحث باسم الطالب أو الصف" oninput="filterStudentRows()"><div id="studentRows">${studentRows(students)}</div></div>`;
+};
+function filterStudentRows(){const q=($('#studentSearch')?.value||'').trim().toLowerCase();$('#studentRows').innerHTML=studentRows(visibleStudents().filter(s=>(s.name+' '+s.grade+' '+s.className).toLowerCase().includes(q)));}
+// تقييد قائمة التقييمات للمعلم بطلابه فقط.
+VIEWS.progress=()=>{
+ const students=visibleStudents();
+ return `<h2>متابعة المستوى الدراسي</h2><div class="card"><h3>إضافة تقييم لطالب</h3>${students.length?`<label>الطالب</label><select id="pr_student">${students.map(s=>`<option value="${s.id}">${esc(studentLabel(s))}</option>`).join('')}</select><label>المادة / المهارة</label><input id="pr_subject" placeholder="مثل: اللغة العربية – الفهم القرائي"><label>درجة التقييم من 100</label><input id="pr_score" type="number" min="0" max="100" placeholder="مثال: 85"><label>ملاحظات وتوصيات لولي الأمر</label><textarea id="pr_note" rows="3" placeholder="اكتب مستوى الطالب ونقاط القوة وما يحتاج إلى دعم"></textarea><button class="btn" onclick="saveProgress()">حفظ التقييم</button>`:empty('لا يوجد طلاب مرتبطون بحسابك حتى الآن. اطلب من الطلاب اختيار اسمك عند إنشاء الحساب.')}</div>
+ <div class="card"><h3>أحدث التقييمات</h3>${DB.list('studentProgress').filter(p=>S.user.role!=='teacher'||students.some(st=>st.id===p.studentId)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(p=>`<div class="li"><span><b>${esc(p.studentName)}</b><br><small>${esc(p.subject)} · ${p.date}</small></span><span class="status">${esc(p.score)}%</span></div>`).join('')||empty('لا توجد تقييمات بعد')}</div>`;
+};
+// منع المعلم من تسجيل تقييم لطالب غير مرتبط به.
+const saveProgressBeforeTeacherScope=saveProgress;
+saveProgress=function(){
+ const sid=$('#pr_student')?.value,st=DB.get('users',sid);
+ if(S.user.role==='teacher'&&(!st||st.teacherId!==S.user.id))return toast('لا يمكنك تقييم طالب غير تابع لك','err');
+ return saveProgressBeforeTeacherScope();
+};
+// تحديث قائمة المعلمين حسب المادة المختارة في نموذج التسجيل.
+function registrationSubjectChanged(subject){
+ const f=document.querySelector('form[onsubmit="registerPortal(event)"]');
+ const sel=f?.rteacher;if(!sel)return;
+ const ts=subjectTeachersFor(subject,f.rgrade?.value||'');
+ sel.innerHTML='<option value="">اختر المعلم</option>'+ts.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+}
+// نموذج التسجيل: يختار الطالب المعلم المسؤول عنه، ويصبح الربط محفوظًا في حسابه.
+const registerPortalBeforeTeacherLink=registerPortal;
+registerPortal=function(e){
+ const f=e.target;
+ if(f.rrole?.value==='student'){
+   const sel=f.rteacher;
+   if(!sel||!sel.value)return toast('اختر المعلم المسؤول عنك قبل إنشاء الحساب','err');
+ }
+ return registerPortalBeforeTeacherLink(e);
+};
+const loginVBeforeTeacherLink=loginV;
+loginV=function(){
+ const html=loginVBeforeTeacherLink();
+ const grades=['KG1','KG2','الصف الأول الابتدائي','الصف الثاني الابتدائي','الصف الثالث الابتدائي','الصف الرابع الابتدائي','الصف الخامس الابتدائي','الصف السادس الابتدائي'];
+ const subjects=[...new Set(activeTeachers().map(t=>(t.spec||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+ return html.replace('<label>الصف الدراسي (للطالب – اختياري)</label><input name="rgrade" placeholder="مثال: الصف الرابع الابتدائي">',`<label>الصف الدراسي للطالب</label><select name="rgrade" required onchange="registrationSubjectChanged(this.form.rsubject.value)"><option value="">اختر الصف</option>${grades.map(g=>`<option value="${g}">${g}</option>`).join('')}</select><label>المادة التي يريد الطالب متابعتها</label><select name="rsubject" required onchange="registrationSubjectChanged(this.value)"><option value="">اختر المادة</option>${subjects.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select><label>المعلم الخاص بالمادة</label><select name="rteacher" required><option value="">اختر المادة أولًا</option></select>`).replace('اختر صفتك في المعهد، وأدخل بياناتك مرة واحدة. سيُحفظ حسابك على هذا الجهاز.','اختر صفتك في المعهد. عند إنشاء حساب الطالب اختر الصف والمادة والمعلم المناسب. تُحفظ البيانات على هذا الجهاز.');
+};
+// تضمين المعلم المختار في سجل الطالب عند التسجيل.
+const registerPortalOriginalWithTeacher=registerPortal;
+registerPortal=function(e){
+ const f=e.target;
+ if(f.rrole?.value!=='student')return registerPortalOriginalWithTeacher(e);
+ const teacherId=f.rteacher?.value||'', studentSubject=f.rsubject?.value||'';
+ if(!teacherId||!studentSubject||!activeTeachers().some(t=>t.id===teacherId&&(t.spec||'').trim()===studentSubject))return toast('اختر المادة والمعلم الخاص بها','err');
+ e.preventDefault();DB.ns='mhd_portal_register_v1_';
+ const name=f.rname.value.trim(),typedUn=f.runame.value.trim().toLowerCase(),pass=f.rpass.value;
+ const role=f.rrole.value,spec=f.rspec.value.trim(),grade=f.rgrade.value.trim(),className=f.rclass.value.trim();
+ if(!name||!pass)return toast('اكتب الاسم وكلمة المرور','err');
+ if(pass.length<6)return toast('يجب أن تتكون كلمة المرور من 6 أحرف على الأقل','err');
+ const un=typedUn||makeUsername(name);
+ if(U().some(x=>x.un===un))return toast('اسم المستخدم مستخدم بالفعل. اتركه فارغًا ليُنشأ تلقائيًا','err');
+ (async()=>{
+  const u={id:uid(),name,un,role,spec,grade,className,teacherId,studentSubject,h:await hash(pass),off:false,createdAt:new Date().toISOString()};
+  if(!DB.save('users',u))return;
+  S.demo=false;start(u);
+  modal(`<h3>مرحبًا بك، ${esc(name)}</h3><p>تم إنشاء حسابك وربطك بالمعلم: <b>${esc(U().find(t=>t.id===teacherId)?.name||'')}</b></p><p>اسم المستخدم: <b dir="ltr">${esc(un)}</b></p><p class="warn">احتفظ باسم المستخدم وكلمة المرور لتسجيل الدخول لاحقًا.</p><button class="btn" onclick="closeM()">متابعة إلى لوحتي</button>`);
+ })();
+};
+// حفظ المعلم المسؤول في بيانات الطالب عند تعديل حسابه من الإدارة.
+const oldUserMTeacherLink=userM;
+userM=function(id){
+ oldUserMTeacherLink(id);
+ const u=id?DB.get('users',id):{};
+ const host=$('.mod');
+ if(!host)return;
+ const anchor=host.querySelector('#u_grade')?.parentElement||host;
+ const wrap=document.createElement('div');
+ wrap.innerHTML=`<label>المعلم المسؤول عن الطالب (يُحدد عند اختيار صفة طالب)</label><select id="u_teacher"><option value="">غير محدد</option>${activeTeachers().map(t=>`<option value="${t.id}" ${u.teacherId===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`;
+ anchor.insertBefore(wrap,anchor.querySelector('#u_grade')||null);
+};
+const oldSaveUTeacherLink=saveU;
+saveU=async function(id){
+ const role=$('#u_r')?.value|| (id?DB.get('users',id)?.role:'teacher');
+ const teacherId=$('#u_teacher')?.value||'';
+ if(role==='student'&&!teacherId)return toast('حدد المعلم المسؤول عن الطالب','err');
+ const old=id?DB.get('users',id):null, priorIds=new Set(U().map(x=>x.id));
+ await oldSaveUTeacherLink(id);
+ if(role==='student'){
+  const saved=id?DB.get('users',id):U().find(x=>!priorIds.has(x.id));
+  if(saved&&saved.role==='student'){saved.teacherId=teacherId;DB.save('users',saved);}
+ }
+};
+
+/* اختيار المادة في لوحة الطالب وإظهار المعلم/المعلمين المسجلين بهذا التخصص */
+const studentPortalBeforeSubjectPicker=VIEWS.studentPortal;
+function studentSubjects(){
+ return [...new Set(activeTeachers().map(t=>(t.spec||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+}
+const KG_GRADES=['KG1','KG2'],KG_SPEC='رياض الأطفال';
+function isKgTeacher(t){return (t.spec||'').trim()===KG_SPEC}
+function gradesFor(t){return INSTITUTE_GRADES.filter(g=>KG_GRADES.includes(g)===isKgTeacher(t))}
+function teachesGrade(t,grade){if(grade&&KG_GRADES.includes(grade)!==isKgTeacher(t))return false;return !grade||!(t.grades&&t.grades.length)||t.grades.includes(grade)}
+function subjectTeachersFor(subject,grade){return activeTeachers().filter(t=>(t.spec||'').trim()===subject&&teachesGrade(t,grade));}
+function studentSubjectChanged(subject){
+ const me=DB.get('users',S.user.id);if(!me)return;
+ me.studentSubject=subject;DB.save('users',me);S.user.studentSubject=subject;
+ const target=$('#studentSubjectTeacher');
+ if(target){const ts=subjectTeachersFor(subject);target.innerHTML=ts.length?ts.map(t=>`<div class="li"><b>${esc(t.name)}</b><small>${esc(t.spec||subject)}</small></div>`).join(''):empty('لا يوجد معلم مسجل لهذه المادة حاليًا');}
+ const label=$('#studentSubjectLabel');if(label)label.textContent=subject||'لم يتم اختيار مادة';
+}
+const INSTITUTE_GRADES=['KG1','KG2','الصف الأول الابتدائي','الصف الثاني الابتدائي','الصف الثالث الابتدائي','الصف الرابع الابتدائي','الصف الخامس الابتدائي','الصف السادس الابتدائي'];
+function studentSelectionChanged(){
+ const grade=$('#studentGradeSelect')?.value||'',subject=$('#studentSubjectSelect')?.value||'';
+ const me=DB.get('users',S.user.id);if(!me)return;
+ me.grade=grade;me.studentSubject=subject;
+ const ts=subjectTeachersFor(subject,grade);if(!ts.some(t=>t.id===me.teacherId))me.teacherId='';
+ DB.save('users',me);S.user.grade=grade;S.user.studentSubject=subject;S.user.teacherId=me.teacherId;
+ const target=$('#studentSubjectTeacher'),chosen=ts.find(t=>t.id===me.teacherId);
+ if(target)target.innerHTML=ts.length?`<label>المعلم الخاص بالمادة</label><select id="studentTeacherSelect" onchange="studentTeacherChanged(this.value)"><option value="">اختر المعلم</option>${ts.map(t=>`<option value="${t.id}" ${chosen?.id===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`:empty('لا يوجد معلم يدرّس هذه المادة لصفك حاليًا');
+ const gl=$('#studentGradeLabel');if(gl)gl.textContent=grade||'لم يتم اختيار الصف';
+ const sl=$('#studentSubjectLabel');if(sl)sl.textContent=subject||'لم يتم اختيار مادة';
+ hydrateTeacherPosts(document);
+}
+function studentTeacherChanged(id){
+ const me=DB.get('users',S.user.id);if(!me)return;
+ const t=activeTeachers().find(x=>x.id===id&&(x.spec||'').trim()===me.studentSubject);
+ if(!t)return toast('اختر معلمًا مسجلًا للمادة المحددة','err');
+ me.teacherId=id;DB.save('users',me);S.user.teacherId=id;toast('تم حفظ المعلم الخاص بالمادة');hydrateTeacherPosts(document);
+}
+VIEWS.studentPortal=()=>{
+ const html=studentPortalBeforeSubjectPicker();
+ const subjects=studentSubjects(),chosen=subjects.includes(S.user.studentSubject)?S.user.studentSubject:'';
+ const ts=subjectTeachersFor(chosen,S.user.grade),teacher=ts.find(t=>t.id===S.user.teacherId);
+ const card=`<div class="card"><h3>اختيار الصف والمادة والمعلم</h3><p class="mut">حدد صفك الدراسي، ثم اختر المادة، وبعدها اختر المعلم الذي يدرسها.</p><label for="studentGradeSelect">الصف الدراسي</label><select id="studentGradeSelect" onchange="studentSelectionChanged()"><option value="">اختر الصف</option>${INSTITUTE_GRADES.map(g=>`<option value="${g}" ${S.user.grade===g?'selected':''}>${g}</option>`).join('')}</select><p><b>الصف المختار:</b> <span id="studentGradeLabel">${esc(S.user.grade||'لم يتم اختيار الصف')}</span></p><label for="studentSubjectSelect">المادة الدراسية</label><select id="studentSubjectSelect" onchange="studentSelectionChanged()"><option value="">اختر المادة</option>${subjects.map(x=>`<option value="${esc(x)}" ${x===chosen?'selected':''}>${esc(x)}</option>`).join('')}</select><p><b>المادة المختارة:</b> <span id="studentSubjectLabel">${esc(chosen||'لم يتم اختيار مادة')}</span></p><div id="studentSubjectTeacher">${ts.length?`<label>المعلم الخاص بالمادة</label><select id="studentTeacherSelect" onchange="studentTeacherChanged(this.value)"><option value="">اختر المعلم</option>${ts.map(t=>`<option value="${t.id}" ${teacher?.id===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`:empty('اختر المادة لعرض المعلمين المتاحين لها')}</div></div>`;
+ return html.replace('<div class="hero">',card+'<div class="hero">')+`<div class="card"><h3>📚 المحتوى التعليمي من معلمك</h3><p class="mut">هنا تظهر الفيديوهات والصور والملفات التي ينشرها المعلم المختار للصف المحدد. يجب استخدام الجهاز والمتصفح نفسيهما حاليًا؛ العرض بين أجهزة مختلفة يتطلب ربطًا سحابيًا.</p><div id="studentTeacherFeed">${S.user.teacherId&&S.user.grade&&S.user.studentSubject?'جارٍ تحميل المحتوى التعليمي…':'اختر الصف والمادة والمعلم أولًا لعرض المحتوى.'}</div></div>`;
+};
+
+/* ===== نشر المحتوى التعليمي من المعلم إلى طلابه ===== */
+const TEACHER_MEDIA_DB='mhd_teacher_media_v1';
+let teacherPostUrls=[];
+function mediaDb(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window))return reject(new Error('IndexedDB غير مدعوم'));const req=indexedDB.open(TEACHER_MEDIA_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('files'))db.createObjectStore('files',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('تعذر فتح مخزن الملفات'));});}
+async function mediaPut(id,file){const db=await mediaDb();return new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id,blob:file,name:file.name,type:file.type||'application/octet-stream'});tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error||new Error('تعذر حفظ الملف'))};});}
+async function mediaGet(id){const db=await mediaDb();return new Promise((resolve,reject)=>{const req=db.transaction('files','readonly').objectStore('files').get(id);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)};});}
+async function mediaDelete(id){try{const db=await mediaDb();await new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(e){console.warn(e)}}
+
+/* ===== الصفوف التي يدرّسها المعلم + النشر لعدة صفوف ===== */
+function postGrades(p){return Array.isArray(p.grades)&&p.grades.length?p.grades:(p.grade?[p.grade]:[])}
+function myGrades(){const u=DB.get('users',S.user.id)||S.user;return (u.grades||[]).filter(g=>INSTITUTE_GRADES.includes(g))}
+function saveMyGrades(){
+ const g=[...document.querySelectorAll('.tg:checked')].map(x=>x.value);
+ const me=DB.get('users',S.user.id);if(!me)return;
+ me.grades=g;DB.save('users',me);S.user.grades=g;toast(g.length?'تم حفظ الصفوف التي تدرّسها':'تم المسح: سيظهر اسمك لطلاب كل الصفوف');render();
+}
+function gradesCards(){
+ const mine=myGrades();
+ const box=(cls,list,checked)=>list.map(g=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0;font-weight:500"><input type="checkbox" class="${cls}" value="${g}" ${checked(g)?'checked':''} style="width:auto;margin:0">${g}</label>`).join('');
+ return `<div class="card"><h3>الصفوف التي أدرّسها</h3><p class="mut">يظهر اسمك في لوحة الطالب لطلاب هذه الصفوف فقط. إن لم تحدد شيئًا يظهر اسمك لكل الصفوف.</p>${box('tg',gradesFor(DB.get('users',S.user.id)||S.user),g=>mine.includes(g))}<div><button class="btn sm" style="margin-top:8px" onclick="saveMyGrades()">حفظ الصفوف</button></div></div>`;
+}
+function postGradeBoxes(){
+ const mine=myGrades(),list=mine.length?INSTITUTE_GRADES.filter(g=>mine.includes(g)):gradesFor(DB.get('users',S.user.id)||S.user);
+ return `<label>الصفوف التي سيظهر لها المحتوى (يمكن اختيار أكثر من صف)</label><div id="teacherPostGrades">${list.map(g=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0;font-weight:500"><input type="checkbox" class="tpg" value="${g}" style="width:auto;margin:0">${g}</label>`).join('')}</div><button type="button" class="btn ghost sm" onclick="document.querySelectorAll('.tpg').forEach(c=>c.checked=true)">تحديد الكل</button>`;
+}
+
+/* تصدير نسخة للطلاب: ملف واحد يحتوي المحتوى والصور والملفات ويفتح بدون تسجيل دخول */
+function blobToDataURL(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
+async function exportStudentCopy(){
+  try{
+    toast('جارٍ تجهيز الملف...');
+    const posts=DB.list('teacherPosts').filter(p=>p.teacherId===S.user.id);
+    const media={};
+    for(const p of posts)for(const m of (p.media||[])){
+      const it=await mediaGet(m.id);
+      if(it&&it.blob)media[m.id]=await blobToDataURL(it.blob);
+    }
+    const users=U().filter(u=>u.role==='teacher'&&!u.off).map(({h,...r})=>r);
+    const data=JSON.stringify({users,teacherPosts:posts,media}).replace(/</g,'\\u003c');
+    const src=document.documentElement.outerHTML;
+    const i1=src.indexOf('<div id="app">'),i2=src.indexOf('<scr'+'ipt>',i1);
+    const out=src.slice(0,i1)+'<div id="app"></div>\n<scr'+'ipt>window.PRELOAD='+data+';<\/scr'+'ipt>\n'+src.slice(i2);
+    await saveFile(new Blob(['<!DOCTYPE html>\n'+out],{type:'text/html;charset=utf-8'}),'معهدي_نسخة_الطلاب.html');
+  }catch(e){toast('تعذر تجهيز الملف: '+(e&&e.message||e),'err')}
+}
+VIEWS.teacherContent=()=>{const mine=DB.list('teacherPosts').filter(p=>p.teacherId===S.user.id).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));return `<h2>محتوى الطلاب</h2><div class="card"><button class="btn gold" onclick="exportStudentCopy()">📦 تصدير ملف للطلاب (يحتوي المحتوى)</button><p class="mut">أرسل الملف الناتج لطلابك على واتساب. يحتوي على كل ما نشرته، ويفتح لهم مباشرة ويعرض الدروس دون تسجيل دخول. عند نشر محتوى جديد أعد التصدير وأرسل الملف من جديد.</p></div>${gradesCards()}<div class="card"><h3>نشر محتوى تعليمي</h3><p class="mut">اختر الصف أو الصفوف، ثم أضف فيديو أو صورًا أو ملفات ليشاهدها الطلاب المرتبطون بك في المادة نفسها.</p>${postGradeBoxes()}<label>المادة</label><input value="${esc(S.user.spec||'غير محدد')}" disabled><label>عنوان المحتوى</label><input id="teacherPostTitle" placeholder="مثال: شرح الدرس الأول"><label>وصف أو تعليمات للطالب</label><textarea id="teacherPostDesc" rows="3" placeholder="اكتب توضيحًا مختصرًا للطلاب"></textarea><label>إرفاق صور أو فيديو أو ملفات</label><input id="teacherPostFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx"><label>رابط فيديو من YouTube (اختياري)</label><input id="teacherPostVideo" placeholder="الصق الرابط هنا"><label>روابط ملفات من Google Drive (اختياري، رابط في كل سطر)</label><textarea id="teacherPostDrive" rows="3" placeholder="الصق رابط الملف من Google Drive"></textarea><small class="mut">أي حجم ونوع من الملفات والفيديوهات: ارفعيها على Drive واجعليها مشاركة مع «أي شخص لديه الرابط». الفيديو يجب أن يكون بوضع «غير مدرج» (Unlisted) حتى لا يظهر للعامة. المحتوى المنشور يُحفظ في السحابة ويظهر لجميع الطلاب تلقائيًا. الفيديوهات تحتاج خدمة التخزين لاحقًا.</small><button class="btn" style="margin-top:12px" onclick="publishTeacherPost()">نشر للطلاب</button></div><div class="card"><h3>المحتوى المنشور</h3><div id="teacherPostFeed">${mine.length?'جارٍ تحميل المرفقات…':'لم تنشر محتوى بعد.'}</div></div>`};
+function driveId(u){const m=String(u).match(/\/d\/([A-Za-z0-9_-]{10,})/)||String(u).match(/[?&]id=([A-Za-z0-9_-]{10,})/);return m?m[1]:''}
+function ytId(u){const m=String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,20})/);return m?m[1]:''}
+async function publishTeacherPost(){
+  const grades=[...document.querySelectorAll('.tpg:checked')].map(x=>x.value),grade=grades[0]||'',title=$('#teacherPostTitle')?.value.trim()||'',desc=$('#teacherPostDesc')?.value.trim()||'',files=[...($('#teacherPostFiles')?.files||[])],ytRaw=$('#teacherPostVideo')?.value.trim()||'',driveRaw=$('#teacherPostDrive')?.value.trim()||'';
+  if(!grade)return toast('اختر صفًا واحدًا على الأقل','err');
+  const drv=driveRaw?driveRaw.split(/\n/).map(x=>x.trim()).filter(Boolean).map(driveId):[];
+  if(driveRaw&&drv.some(x=>!x))return toast('أحد روابط Google Drive غير صحيح، تأكدي أنه رابط ملف مشارك','err');
+  if(!title&&!desc&&!files.length&&!ytRaw&&!drv.length)return toast('أضف عنوانًا أو وصفًا أو مرفقًا أو رابطًا','err');
+  const yt=ytRaw?ytId(ytRaw):'';
+  if(ytRaw&&!yt)return toast('رابط يوتيوب غير صحيح','err');
+  try{
+    const media=[];let total=0;
+    for(const f of files){
+      const id=uid(),isVid=/^video\//.test(f.type)||/\.(mp4|webm|mov)$/i.test(f.name);
+      if(!FDB){await mediaPut(id,f);media.push({id,name:f.name,type:f.type||'application/octet-stream'});continue}
+      if(isVid)throw new Error('الفيديو يحتاج خدمة التخزين (Blaze) ولا يمكن رفعه بعد: '+f.name);
+      let d;
+      if(f.type.startsWith('image/')){d=await shrink(f);if(!d)throw new Error('تعذر قراءة الصورة: '+f.name)}
+      else{if(f.size>400*1024)throw new Error('الملف أكبر من 400 كيلوبايت: '+f.name);d=await blobToDataURL(f)}
+      total+=d.length;REMOTE_MEDIA[id]=d;
+      media.push({id,name:f.name,type:f.type||'application/octet-stream',d});
+    }
+    if(total>900*1024)throw new Error('المرفقات كبيرة جدًا في منشور واحد، قلّل عددها أو حجمها');
+    const post={id:uid(),teacherId:S.user.id,teacherName:S.user.name,grade,grades,subject:S.user.spec||'',title,desc,media,yt,drive:drv,date:today(),createdAt:new Date().toISOString()};
+    if(FDB){
+      await FDB.collection('teachers').doc(S.user.id).set(teacherDoc());
+      await FDB.collection('teacherPosts').doc(post.id).set(post);
+      DB.save('teacherPosts',{...post,media:post.media.map(({d,...r})=>r)});
+    }else{
+      if(!DB.save('teacherPosts',post)){for(const m of media)await mediaDelete(m.id);return}
+    }
+    toast('تم نشر المحتوى للطلاب بنجاح');render();
+  }catch(e){console.error(e);toast(e.message||'تعذر نشر المحتوى','err')}
+}
+
+async function deleteTeacherPost(id){const p=DB.get('teacherPosts',id);if(!p||p.teacherId!==S.user.id)return;confirmM('هل تريد حذف هذا المحتوى من لوحة الطلاب؟',async()=>{DB.del('teacherPosts',id);if(FDB)FDB.collection('teacherPosts').doc(id).delete().catch(()=>{});for(const m of (p.media||[]))await mediaDelete(m.id);render()});}
+
+/* ===== عرض منظم للطالب: ملخص + تبويبات حسب النوع + بطاقات مرتبة ===== */
+const SP_TABS=[['all','📚','الكل'],['vid','🎬','فيديوهات'],['img','🖼️','صور'],['doc','📄','ملفات'],['txt','📝','شروحات']];
+const SP_ICON={vid:'🎬',img:'🖼️',doc:'📄',txt:'📝'};
+function spKind(t){t=t||'';return t.startsWith('video/')?'vid':t.startsWith('image/')?'img':'doc'}
+function spKinds(p){const k=new Set((p.media||[]).map(m=>spKind(m.type)));if(p.yt)k.add('vid');if((p.drive||[]).length)k.add('doc');if(!k.size)k.add('txt');return k}
+function spFileIcon(n){const e=(n.split('.').pop()||'').toLowerCase();return e=='pdf'?'📕':['ppt','pptx'].includes(e)?'📙':['doc','docx'].includes(e)?'📘':'📎'}
+function spZoom(u){modal(`<img class="big" src="${u}" alt=""><div class="row"><button class="btn ghost" onclick="closeM()">إغلاق</button></div>`)}
+function spSetGrade(g){window.spG=g;spFilter(window.spK||'all')}
+function spFilter(k){
+ window.spK=k;const g=window.spG||'';
+ document.querySelectorAll('.sp-tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ let n=0;document.querySelectorAll('.sp-card').forEach(c=>{const show=(k==='all'||c.dataset.kinds.split(' ').includes(k))&&(!g||c.dataset.grades.split('|').includes(g));c.style.display=show?'':'none';if(show)n++});
+ const e=document.getElementById('spEmpty');if(e)e.style.display=n?'none':'';
+}
+async function renderStudentFeed(box,posts,ctx){
+ if(!posts.length){box.innerHTML=empty('لم ينشر المعلم محتوى لهذا الصف والمادة حتى الآن.');return}
+ ctx=ctx||{grade:S.user.grade,subject:S.user.studentSubject,teacher:(activeTeachers().find(x=>x.id===S.user.teacherId)||{}).name||''};
+ window.spK='all';window.spG='';
+ const allG=[...new Set(posts.flatMap(postGrades))].sort((a,b)=>INSTITUTE_GRADES.indexOf(a)-INSTITUTE_GRADES.indexOf(b));
+ const cnt={all:posts.length,vid:0,img:0,doc:0,txt:0};posts.forEach(p=>spKinds(p).forEach(k=>cnt[k]++));
+ const head=`<div class="sp-head">${ctx.grade?`<span class="sp-pill">🎓 ${esc(ctx.grade)}</span>`:''}<span class="sp-pill">📘 ${esc(ctx.subject)}</span><span class="sp-pill">👨‍🏫 ${esc(ctx.teacher)}</span><span class="sp-pill">${posts.length} منشور</span></div>`;
+ const gsel=ctx.pickGrade&&allG.length>1?`<div class="sp-head"><label for="spGrade" style="margin:0;font-weight:700">🎓 اختر صفك:</label><select id="spGrade" style="width:auto;margin:0" onchange="spSetGrade(this.value)"><option value="">كل الصفوف</option>${allG.map(g=>`<option>${esc(g)}</option>`).join('')}</select></div>`:'';
+ const tabs=gsel+`<div class="sp-tabs">${SP_TABS.filter(x=>x[0]==='all'||cnt[x[0]]).map(x=>`<button class="sp-tab ${x[0]==='all'?'on':''}" data-k="${x[0]}" onclick="spFilter('${x[0]}')">${x[1]} ${x[2]} <b>${cnt[x[0]]}</b></button>`).join('')}</div>`;
+ const cards=posts.map(p=>{
+  const ks=[...spKinds(p)],fresh=p.createdAt&&(Date.now()-new Date(p.createdAt))<3*864e5;
+  return `<article class="sp-card" data-kinds="${ks.join(' ')}" data-grades="${esc(postGrades(p).join('|'))}"><div class="sp-top"><div class="sp-ico">${SP_ICON[ks[0]]}</div><div><h4>${esc(p.title||'محتوى تعليمي')}${fresh?'<span class="sp-new">جديد</span>':''}</h4><small>📅 ${esc(p.date||'')}</small></div></div>${p.desc?`<div class="sp-desc">${esc(p.desc)}</div>`:''}<div class="sp-media" data-post="${esc(p.id)}"></div></article>`}).join('');
+ box.innerHTML=head+tabs+cards+'<div id="spEmpty" style="display:none">'+empty('لا يوجد محتوى من هذا النوع.')+'</div>';
+ for(const box2 of box.querySelectorAll('.sp-media')){
+  const post=DB.get('teacherPosts',box2.dataset.post);if(!post||(!(post.media||[]).length&&!post.yt&&!(post.drive||[]).length))continue;
+  const g={vid:[],img:[],doc:[]};
+  for(const id of (post.drive||[]))g.doc.push(`<div style="margin:8px 0"><iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay" style="width:100%;height:420px;border:0;border-radius:12px"></iframe><a class="btn ghost sm" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${id}/view">فتح / تحميل من Drive</a></div>`);
+  if(post.yt)g.vid.push(`<iframe src="https://www.youtube-nocookie.com/embed/${post.yt}" allowfullscreen loading="lazy" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:6px 0"></iframe>`);
+  for(const m of post.media){try{const it=await mediaGet(m.id);if(!it?.blob)continue;const u=URL.createObjectURL(it.blob);teacherPostUrls.push(u);const k=spKind(m.type);
+   if(k=='vid')g.vid.push(`<video src="${u}" controls playsinline preload="metadata"></video>`);
+   else if(k=='img')g.img.push(`<button type="button" onclick="spZoom('${u}')" aria-label="تكبير الصورة"><img src="${u}" alt="${esc(m.name)}" loading="lazy"></button>`);
+   else g.doc.push(`<button type="button" class="sp-file" onclick="dlUrl('${u}','${esc(m.name)}')"><span>${spFileIcon(m.name)}</span><b>${esc(m.name)}</b><em>فتح / تحميل</em></button>`);
+  }catch(e){console.warn(e)}}
+  box2.innerHTML=(g.vid.length?`<div class="sp-sec">🎬 فيديوهات</div>${g.vid.join('')}`:'')+(g.img.length?`<div class="sp-sec">🖼️ صور (اضغط للتكبير)</div><div class="sp-gallery">${g.img.join('')}</div>`:'')+(g.doc.length?`<div class="sp-sec">📄 ملفات</div>${g.doc.join('')}`:'');
+ }
+}
+
+/* ===== دخول الطالب بدون تسجيل: المادة ثم المعلم ثم المحتوى ===== */
+S.guest=(location.hash==='#student');
+let G={grade:'',subject:'',tid:''};
+const guestIcon=s=>/قرآن/.test(s)?'📖':/عرب|خط|نحو/.test(s)?'✍️':/رياض|حساب/.test(s)?'🔢':/علوم/.test(s)?'🔬':/انجليز|إنجليز/.test(s)?'🔤':/حاسب/.test(s)?'💻':/دين|اسلام|إسلام/.test(s)?'🕌':/فن/.test(s)?'🎨':/رياضة|بدني/.test(s)?'⚽':'📘';
+function guestSubjects(){return [...new Set(activeTeachers().filter(t=>teachesGrade(t,G.grade)).map(t=>(t.spec||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'))}
+function openGuest(){S.guest=true;G={grade:'',subject:'',tid:''};DB.ns='mhd_portal_register_v1_';render();scrollTo(0,0)}
+function closeGuest(){S.guest=false;location.hash='';render()}
+function guestGrade(i){G={grade:INSTITUTE_GRADES[i]||'',subject:'',tid:''};render();scrollTo(0,0)}
+function guestSubject(i){G.subject=guestSubjects()[i]||'';G.tid='';render();scrollTo(0,0)}
+function guestTeacher(i){const t=subjectTeachersFor(G.subject,G.grade)[i];G.tid=t?t.id:'';render();scrollTo(0,0)}
+function guestBack(step){if(step<=0)G={grade:'',subject:'',tid:''};else if(step==1)G={grade:G.grade,subject:'',tid:''};else G.tid='';render();scrollTo(0,0)}
+function renderGuest(){
+ DB.ns='mhd_portal_register_v1_';
+ teacherPostUrls.forEach(u=>URL.revokeObjectURL(u));teacherPostUrls=[];
+ const ts=G.subject?subjectTeachersFor(G.subject,G.grade):[],t=ts.find(x=>x.id===G.tid);
+ const mine=x=>DB.list('teacherPosts').filter(p=>p.teacherId===x.id&&postGrades(p).includes(G.grade)).length;
+ let crumbs=`<div class="row" style="align-items:center;margin:0 0 10px"><button class="btn ghost sm" onclick="guestBack(0)">🏠 الصفوف</button>`;
+ if(G.grade)crumbs+=`<button class="btn ghost sm" onclick="guestBack(1)">🎓 ${esc(G.grade)}</button>`;
+ if(G.subject)crumbs+=`<button class="btn ghost sm" onclick="guestBack(2)">${esc(G.subject)}</button>`;
+ if(t)crumbs+=`<span class="tag">${esc(t.name)}</span>`;
+ crumbs+='</div>';
+ let body;
+ if(!G.grade){
+  body=`<h2>١) اختر صفك الدراسي</h2><div class="grid">${INSTITUTE_GRADES.map((g,i)=>`<button class="opt" onclick="guestGrade(${i})"><span>🎓</span>${esc(g)}</button>`).join('')}</div>`;
+ }else if(!G.subject){
+  const sb=guestSubjects();
+  body=`<h2>٢) اختر المادة</h2><div class="grid">${sb.map((x,i)=>`<button class="opt" onclick="guestSubject(${i})"><span>${guestIcon(x)}</span>${esc(x)}</button>`).join('')||empty('لا توجد مواد لهذا الصف حتى الآن.')}</div>`;
+ }else if(!t){
+  body=`<h2>٣) اختر اسم المعلم — ${esc(G.subject)}</h2><div class="grid">${ts.map((x,i)=>`<button class="opt" onclick="guestTeacher(${i})"><span>👨‍🏫</span>${esc(x.name)}<br><small>${mine(x)} منشور لصفك</small></button>`).join('')||empty('لا يوجد معلم لهذه المادة في صفك.')}</div>`;
+ }else{
+  body=`<h2>٤) محتوى ${esc(t.name)} — ${esc(G.subject)}</h2><div class="card"><div id="guestFeed">جارٍ تحميل المحتوى…</div></div>`;
+ }
+ $('#app').innerHTML=`<header>${logo(46)}<div class="ht"><b>معهدي الذكي</b><small>لوحة الطالب · بدون تسجيل دخول</small></div><button class="btn ghost sm" onclick="closeGuest()">تسجيل الدخول</button></header><main>${crumbs}${body}</main>`;
+ if(t){
+  const posts=DB.list('teacherPosts').filter(p=>p.teacherId===t.id&&postGrades(p).includes(G.grade)).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  renderStudentFeed($('#guestFeed'),posts,{grade:G.grade,subject:G.subject,teacher:t.name});
+ }
+}
+const renderBeforeGuest=render;
+render=function(){if(!S.user&&S.guest){renderGuest();return}return renderBeforeGuest()};
+const loginVBeforeGuest=loginV;
+loginV=function(){
+ const card=`<div class="card" style="text-align:center;margin:12px 0;border:2px solid var(--gold);background:#FBF5E2"><h3>👦 أنا طالب</h3><p class="mut" style="margin:0 0 10px">شاهد دروس معلمك بدون تسجيل دخول: اختر صفك ثم المادة ثم اسم المعلم.</p><button type="button" class="btn big" onclick="openGuest()">عرض المحتوى التعليمي</button></div>`;
+ return loginVBeforeGuest().replace('<div class="card"',card+'<div class="card"');
+};
+function teacherPostCard(p,owner){return `<div class="msg-card"><b>${esc(p.title||'محتوى تعليمي')}</b><p>${esc(p.desc||'')}</p>${p.yt?'<small>🎬 فيديو يوتيوب مرتبط</small>':''}${(p.drive||[]).length?'<small>📁 '+p.drive.length+' ملف من Drive مرتبط</small>':''}<small>${esc(p.teacherName)} · ${esc(p.subject)} · ${esc(postGrades(p).join('، '))} · ${esc(p.date)}</small><div class="teacher-post-media" data-post="${esc(p.id)}">جارٍ تحميل المرفقات…</div>${owner?`<button class="btn red sm no-print" onclick="deleteTeacherPost('${esc(p.id)}')">حذف المحتوى</button>`:''}</div>`}
+async function hydrateTeacherPosts(root){if(!root)return;teacherPostUrls.forEach(u=>URL.revokeObjectURL(u));teacherPostUrls=[];const studentBox=root.querySelector('#studentTeacherFeed');const teacherBox=root.querySelector('#teacherPostFeed');let posts=[];if(studentBox){const me=S.user;if(!me?.teacherId||!me.grade||!me.studentSubject){studentBox.textContent='اختر الصف والمادة والمعلم أولًا لعرض المحتوى.';}else{posts=DB.list('teacherPosts').filter(p=>p.teacherId===me.teacherId&&postGrades(p).includes(String(me.grade||'').trim())&&String(p.subject||'').trim()===String(me.studentSubject||'').trim()).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));await renderStudentFeed(studentBox,posts);}}if(teacherBox){posts=DB.list('teacherPosts').filter(p=>p.teacherId===S.user.id).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));teacherBox.innerHTML=posts.map(p=>teacherPostCard(p,true)).join('')||'لم تنشر محتوى بعد.';}const cards=root.querySelectorAll('.teacher-post-media');for(const box of cards){const post=DB.get('teacherPosts',box.dataset.post);if(!post)continue;const bits=[];for(const m of (post.media||[])){try{const item=await mediaGet(m.id);if(!item?.blob)continue;const url=URL.createObjectURL(item.blob);teacherPostUrls.push(url);if((m.type||'').startsWith('image/'))bits.push(`<img src="${url}" alt="${esc(m.name)}" style="max-width:100%;max-height:280px;border-radius:10px;margin:6px 0">`);else if((m.type||'').startsWith('video/'))bits.push(`<video src="${url}" controls playsinline style="width:100%;max-height:340px;border-radius:10px;margin:6px 0"></video>`);else bits.push(`<a href="${url}" download="${esc(m.name)}" target="_blank" rel="noopener">📎 ${esc(m.name)} — فتح / تحميل الملف</a>`);}catch(e){console.warn(e)}}box.innerHTML=bits.join('<br>')||'لا توجد مرفقات لهذا المنشور.';}}
+
+seedInstitutionAccounts().then(()=>render()).catch(err=>{console.error(err);render()});
+/* أزرار القائمة الثلاث في الأعلى (تعمل حتى بدون JavaScript عبر <details>) */
+(function(){
+  const o=document.getElementById('stOpen'),c=document.getElementById('stCopy');
+  const note=t=>{const n=document.getElementById('stNote');if(n)n.textContent=t};
+  const hint='داخل واتساب: اضغط ⋮ أعلى الشاشة (بجوار علامة X) ثم اختر «فتح في المتصفح».';
+  if(o)o.onclick=e=>{e.preventDefault();if(INAPP){note(hint);return}let ok=null;try{ok=window.open(location.href,'_blank','noopener')}catch(x){}if(!ok)note(hint);else note('')};
+  if(c)c.onclick=e=>{e.preventDefault();const u=location.href;const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(x){}t.remove();note('تم نسخ الرابط')};
+})();
+
+
+if(FDB){const tick=async()=>{if(await syncRemote()&&(!S.user||S.guest))render()};tick();setInterval(tick,60000)}
+</script>
+</body>
+</html>
